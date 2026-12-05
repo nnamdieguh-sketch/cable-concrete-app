@@ -1864,7 +1864,7 @@ function buildResults(){
   <h3 style="font-size:15px;font-weight:700;color:#fff;margin-bottom:14px">Step-by-Step Installation Sequence</h3>
   ${[
     ["1","Site Preparation","Clear all vegetation, debris, and loose material from the channel bed and side slopes. Compact the subgrade to achieve uniform bearing. All rills, gullies, and voids must be filled and compacted before geotextile placement. Check for any subsurface drainage issues — address before proceeding."],
-    ["2","Geotextile Filter Placement","Install non-woven polypropylene geotextile (minimum 6.1 oz/yd²) across the full channel profile — bed and both slopes. Overlap adjacent sheets by a minimum of 600mm (2 ft). Secure edges with staples or pins at 1m centres. The geotextile prevents subgrade piping and is critical to long-term system performance — never omit or substitute."],
+    ["2","Geotextile Filter — Attached in Manufacture","The non-woven geotextile is bonded to the base of the Cable Concrete® mat during manufacture and is placed with it. Do not lay a separate filter layer unless the design specifically calls for one. Before placing, check that the fabric is intact across the full mat, that it has not been torn in transit or handling, and that no edge has pulled away from the blocks. Set any damaged mat aside and report it to IECS Africa. The geotextile prevents subgrade piping and is critical to long-term performance — a mat with compromised fabric must not be installed."],
     ["3","Cable & Rope Inspection","Before placement, inspect all cable on every mat. Verify the correct cable grade for the block type (see specification table above). Check for kinks, broken strands, or factory splices. Any mat with compromised cable must be set aside and reported to IECS Africa — do not install."],
     ["4","Mat Placement Sequence","Begin at the downstream end and work upstream. Each upstream mat must overlap the top edge of the downstream mat by a minimum of 150mm. On side slopes, start at the toe (channel invert) and work up the slope. Never place mats top-down — flow will lift the leading edge."],
     ["5","Mat Orientation","Roll mats parallel to the channel flow direction. The cable direction (long axis of blocks) must run perpendicular to flow. This orientation presents the block faces to the flow and locks the mats against hydrodynamic lift. Incorrect orientation can reduce allowable velocity by up to 40%."],
@@ -2550,7 +2550,7 @@ function dNarrative(){
     ],
     install:[
       'Clear and trim the channel formation; compact the subgrade to uniform bearing and fill all voids.',
-      'Lay non-woven polypropylene geotextile, minimum 6.1 oz/yd², lapped 600 mm and pinned at 1 m centres across bed and both slopes.',
+      'No separate filter layer is laid: the non-woven geotextile is attached to the base of the mat in manufacture and is placed with it. Keep the subgrade clean and true so the fabric beds evenly, and protect it from traffic and from sunlight before placing.',
       'Place mats from the downstream end working upstream, each upstream mat lapping the one below by at least 150 mm; on side slopes start at the toe.',
       'Orient mats with the cable long axis perpendicular to flow.',
       'Drive anchors to undisturbed soil, 1.2 m minimum, at 15° into the slope face, to the spacing scheduled.',
@@ -2609,9 +2609,9 @@ function downloadDesignDocx(){
   b+=_tbl([900,5400,800,1100,900],['Item','Description','Unit','Quantity','Rate'],[
     ['A1','Clear and trim channel formation','m²',n2(sum(r=>r.area)),''],
     ['A2','Excavate to formation and compact subgrade','m³',n2(sum(r=>r.area*0.15)),''],
-    ['B1','Supply and lay non-woven geotextile, 6.1 oz/yd², 600 mm laps','m²',n2(sum(r=>r.area*1.10)),''],
-    ['B2','Supply and install Cable Concrete® mats','m²',n2(sum(r=>r.area)),''],
-    ['B3','— mats delivered, 2.44 × 4.88 m','no.',n2(sum(r=>r.mats)),''],
+    ['B1','Supply and install Cable Concrete® mats with factory-attached geotextile','m²',n2(sum(r=>r.area)),''],
+    ['B2','— mats delivered, 2.44 × 4.88 m','no.',n2(sum(r=>r.mats)),''],
+    ['B3','— non-woven geotextile, attached to the mat base in manufacture','incl.','',''],
     ['C1','Supply and drive anchors to undisturbed soil','no.',n2(sum(r=>r.anchors)),''],
     ['C2','Stainless steel cable clamps','no.',n2(sum(r=>r.mats*4)),''],
     ['C3','Edge anchor trench 300 × 300 mm, both banks','m',n2(sum(r=>2*r.L)),''],
@@ -2898,7 +2898,7 @@ function dSection(r, meta){
   // same squat profile whatever the channel, and the factor is stated on the
   // drawing. CC 70, which is nearly that proportion already, barely moves.
   const pitch=dBlockPitch(r.chosen.bk.id);
-  const t=Math.max(r.chosen.bk.t, pitch*0.55), exag=t/r.chosen.bk.t;
+  const t=Math.max(r.chosen.bk.t, pitch*0.75), exag=t/r.chosen.bk.t;
   const y=r.chosen.y, o=[];
   const F='font-family="Arial,Helvetica,sans-serif"';
   o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hpx}" width="100%" style="background:#fff;border-radius:8px">`);
@@ -2907,7 +2907,7 @@ function dSection(r, meta){
   <pattern id="dw" width="11" height="11" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="11" stroke="#2f7da8" stroke-width="1" opacity=".4"/></pattern>
   <pattern id="dg" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="9" stroke="#8d8a80" stroke-width="1" opacity=".5"/></pattern></defs>`);
   const gx=halfTop+2;
-  o.push(`<path d="M${X(-gx)},${Y(r.H)} L${X(-halfTop)},${Y(r.H)} L${X(-r.b/2)},${Y(0)} L${X(r.b/2)},${Y(0)} L${X(halfTop)},${Y(r.H)} L${X(gx)},${Y(r.H)} L${X(gx)},${Y(-0.5)} L${X(-gx)},${Y(-0.5)} Z" fill="url(#dg)"/>`);
+  o.push(`<path d="M${X(-gx)},${Y(r.H)} L${X(-halfTop)},${Y(r.H)} L${X(-r.b/2)},${Y(0)} L${X(r.b/2)},${Y(0)} L${X(halfTop)},${Y(r.H)} L${X(gx)},${Y(r.H)} L${X(gx)},${Y(-0.9)} L${X(-gx)},${Y(-0.9)} Z" fill="url(#dg)"/>`);
   o.push(`<path d="M${X(-(r.b/2+r.z*y))},${Y(y)} L${X(-r.b/2)},${Y(0)} L${X(r.b/2)},${Y(0)} L${X(r.b/2+r.z*y)},${Y(y)} Z" fill="url(#dw)"/>`);
   o.push(`<line x1="${X(-(r.b/2+r.z*y))}" y1="${Y(y)}" x2="${X(r.b/2+r.z*y)}" y2="${Y(y)}" stroke="#2f7da8" stroke-width="1.5"/>`);
   o.push(`<text x="${X(r.b/2+r.z*y)-10}" y="${Y(y)-9}" ${F} font-size="${pt(8)}" fill="#2f7da8" text-anchor="end">DWL ${y.toFixed(2)} m</text>`);
@@ -2950,11 +2950,12 @@ function dSection(r, meta){
   const gm=GEOM&&GEOM[r.chosen.bk.id];
   const topW_b=(gm&&gm.topMM?gm.topMM:292.1)/1000, botW_b=(gm&&gm.botMM?gm.botMM:393.7)/1000;
 
-  // IECS draw the mat in section as ONE continuous castellated band: flat top
-  // face, chamfer down, a short run along the base across the half-inch joint,
-  // chamfer up, next top face — over a straight base line, with the geotextile
-  // under it. Not as separated blocks with the subgrade showing through, which
-  // is what this drew before and is why it did not look like their sheets.
+  // IECS draw a channel section as units STANDING ON the formation: one
+  // continuous line along the trimmed subgrade, the geotextile dashed beneath
+  // it, and the units sitting on top as separate shapes with the joints open
+  // to the channel. There is no line joining the tops. Drawing a closed band
+  // with notches in it — which is what this did — reads as a slab, and that is
+  // why it still did not look like their sheets.
   const arcAt=(a)=>{
     let run=0;
     for(let i=0;i<surf.length-1;i++){
@@ -2972,28 +2973,24 @@ function dSection(r, meta){
   const PERIM=surf.reduce((acc,p,i)=>i?acc+Math.hypot(p[0]-surf[i-1][0],p[1]-surf[i-1][1]):0,0);
   const atD=(a,dep)=>{ const [x,l,nx,nl]=arcAt(a); return [x+nx*dep, l+nl*dep]; };
   const drawUnits = pitch*s>=7;
-  const face=[];
   if(drawUnits){
-    face.push(atD(0,0));
     for(let c=pitch/2; c<PERIM; c+=pitch){
       const a0=Math.max(0,c-topW_b/2), a1=Math.min(PERIM,c+topW_b/2);
-      const b1=Math.min(PERIM,c+botW_b/2), b2=Math.min(PERIM,c+pitch-botW_b/2);
-      face.push(atD(a0,0), atD(a1,0), atD(b1,t));
-      if(b2>b1) face.push(atD(b2,t));
+      const b0=Math.max(0,c-botW_b/2), b1=Math.min(PERIM,c+botW_b/2);
+      const P=[atD(a0,0),atD(a1,0),atD(b1,t),atD(b0,t)];
+      o.push(`<path d="M${pl(P)} Z" fill="#fff" stroke="#111" stroke-width="0.75" stroke-linejoin="round"/>`);
     }
-    face.push(atD(PERIM,0));
+  } else {
+    o.push(`<path d="M${pl(surf)} L${pl(base.slice().reverse())} Z" fill="#e8e5df" stroke="none"/>`);
   }
-  o.push(`<path d="M${pl(base)} L${pl((drawUnits?face:surf).slice().reverse())} Z" `
-    +`fill="#d7d3ca" stroke="none"/>`);
-  if(drawUnits) o.push(`<path d="M${pl(face)}" fill="none" stroke="#2f2c27" stroke-width="0.8" stroke-linejoin="round"/>`);
 
   // Mat joints every 2.44 m of perimeter — where one mat is clamped to the
   // next, and what sets the anchor grid.
   walk(MAT_W,0,(jx,jl,nx,nl)=>o.push(`<line x1="${X(jx)}" y1="${Y(jl)}" `
     +`x2="${X(jx+nx*t)}" y2="${Y(jl+nl*t)}" stroke="#111" stroke-width="1.8"/>`));
 
-  o.push(`<path d="M${pl(surf)}" fill="none" stroke="#111" stroke-width="${drawUnits?0.9:1.6}"/>`);
-  o.push(`<path d="M${pl(base)}" fill="none" stroke="#111" stroke-width="1.3"/>`);
+  if(!drawUnits) o.push(`<path d="M${pl(surf)}" fill="none" stroke="#111" stroke-width="1.6"/>`);
+  o.push(`<path d="M${pl(base)}" fill="none" stroke="#111" stroke-width="1.9"/>`);
   o.push(`<path d="M${pl(geo)}" fill="none" stroke="#1b5e33" stroke-width="1.4" stroke-dasharray="6 4"/>`);
   for(const sg of [-1,1]) o.push(`<rect x="${X(sg*(halfTop+0.15)-0.15)}" y="${Y(r.H)}" width="${0.3*s}" height="${0.3*s}" fill="none" stroke="#111" stroke-width="1.3"/>`);
   // Anchors on the same perimeter walk as the mats, half a bay off the mat
@@ -3033,7 +3030,7 @@ function dSection(r, meta){
   krow(0,'#111','',`Cable Concrete® ${r.chosen.bk.name} articulated block mat — ${Math.round(r.chosen.bk.t*1000)} mm`);
   krow(1,null,'',`Units ${(botW_b*1000).toFixed(1)} mm base / ${(topW_b*1000).toFixed(1)} mm top at `
     +`${(pitch*1000).toFixed(1)} mm centres; heavy lines are the 2.44 m mat joints`);
-  krow(2,'#1b5e33','10 6','Non-woven geotextile, min 6.1 oz/yd², laps 600 mm');
+  krow(2,'#1b5e33','10 6','Non-woven geotextile, attached to the base of the mat in manufacture');
   krow(3,'#97231f','',`Anchors at ${r.spacing.toFixed(2)} m centres both ways, 1.2 m min, 15° into the face`);
 
   // Title block: full width at the foot, ruled into three columns.
@@ -3206,8 +3203,9 @@ function dMatPlan(blockName, blockId, spacing){
   o.push(`<defs><marker id="par" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#000"/></marker>
   <marker id="pal" markerWidth="9" markerHeight="9" refX="0" refY="3" orient="auto"><path d="M8,0 L0,3 L8,6 Z" fill="#000"/></marker></defs>`);
 
-  // Subgrade showing through the open joints, so the diamonds read as voids.
-  o.push(`<rect x="${X(0)}" y="${Y(0)}" width="${MAT_L*s}" height="${MH}" fill="#6f6a60"/>`);
+  // IECS draw the mat plan as line work on white, with the unit bases touching.
+  // Filling the joints dark read as a grid of tiles on a shadow, which is not
+  // their sheet; the joint is half an inch and barely shows in plan.
 
   // The units. Outer square is the footprint on the subgrade, inner square the
   // top face; the ring between them is the chamfer, and the diamond where four
@@ -3215,31 +3213,36 @@ function dMatPlan(blockName, blockId, spacing){
   for(let i=0;i<nA;i++) for(let j=0;j<nX;j++){
     const cx=X((i+0.5)*p), cy=Y((j+0.5)*p);
     const hb=bW/2*s, ht=tW/2*s;
-    o.push(`<rect x="${(cx-hb).toFixed(1)}" y="${(cy-hb).toFixed(1)}" width="${(hb*2).toFixed(1)}" height="${(hb*2).toFixed(1)}" fill="#b0aa9e" stroke="#2f2c27" stroke-width="0.6"/>`);
-    o.push(`<rect x="${(cx-ht).toFixed(1)}" y="${(cy-ht).toFixed(1)}" width="${(ht*2).toFixed(1)}" height="${(ht*2).toFixed(1)}" fill="#f1efea" stroke="#2f2c27" stroke-width="1"/>`);
+    o.push(`<rect x="${(cx-hb).toFixed(1)}" y="${(cy-hb).toFixed(1)}" width="${(hb*2).toFixed(1)}" height="${(hb*2).toFixed(1)}" fill="#fff" stroke="#111" stroke-width="0.7"/>`);
+    o.push(`<rect x="${(cx-ht).toFixed(1)}" y="${(cy-ht).toFixed(1)}" width="${(ht*2).toFixed(1)}" height="${(ht*2).toFixed(1)}" fill="#fff" stroke="#111" stroke-width="0.7"/>`);
     for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]])
-      o.push(`<line x1="${(cx+sx*ht).toFixed(1)}" y1="${(cy+sy*ht).toFixed(1)}" x2="${(cx+sx*hb).toFixed(1)}" y2="${(cy+sy*hb).toFixed(1)}" stroke="#2f2c27" stroke-width="0.5"/>`);
+      o.push(`<line x1="${(cx+sx*ht).toFixed(1)}" y1="${(cy+sy*ht).toFixed(1)}" x2="${(cx+sx*hb).toFixed(1)}" y2="${(cy+sy*hb).toFixed(1)}" stroke="#111" stroke-width="0.6"/>`);
   }
 
-  // Cable cast in both directions, through the units, edge to edge.
-  const cable=(x1,y1,x2,y2)=>o.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#97231f" stroke-width="1" opacity="0.85"/>`);
-  for(let j=0;j<nX;j++){ const cy=Y((j+0.5)*p); cable(X(0),cy,X(MAT_L),cy); }
-  for(let i=0;i<nA;i++){ const cx=X((i+0.5)*p); cable(cx,Y(0),cx,Y(MAT_W)); }
+  // Cable cast in both directions. On their mat sheet it shows only where it
+  // crosses a joint — a short tick on each unit edge — rather than as lines
+  // ruled over the whole mat.
+  const TK=0.055*s;
+  const tick=(x1,y1,x2,y2)=>o.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#111" stroke-width="0.9"/>`);
+  for(let j=0;j<nX;j++){ const cy=Y((j+0.5)*p);
+    for(let i=1;i<nA;i++){ const cx=X(i*p); tick(cx-TK,cy,cx+TK,cy); } }
+  for(let i=0;i<nA;i++){ const cx=X((i+0.5)*p);
+    for(let j=1;j<nX;j++){ const cy=Y(j*p); tick(cx,cy-TK,cx,cy+TK); } }
 
-  // Cable loops on all four sides, at the binder's 2 ft centres — drawn as the
-  // half-round loops their mat sheet shows, not as free-floating rings. These
-  // are what the next mat clamps to.
-  const LSP=0.6096, LR=0.105*s;
-  const arc=(x1,y1,x2,y2,sw)=>o.push(`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${LR.toFixed(1)},${LR.toFixed(1)} 0 0,${sw} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="#97231f" stroke-width="1.5"/>`);
+  // Cable loops on all four sides at the binder's 2 ft centres, drawn as the
+  // shallow half-loops their mat sheet shows — adjacent loops just meeting —
+  // not as free-floating rings. These are what the next mat clamps to.
+  const LSP=0.6096, LRAD=0.44*s, LHALF=LSP/2*s;
   let nLoop=0;
+  const arc=(x1,y1,x2,y2,sw)=>o.push(`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${LRAD.toFixed(1)},${LRAD.toFixed(1)} 0 0,${sw} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="#111" stroke-width="1.1"/>`);
   for(let x=LSP/2;x<MAT_L-1e-6;x+=LSP){
-    arc(X(x)-LR,Y(0),X(x)+LR,Y(0),1);
-    arc(X(x)-LR,Y(MAT_W),X(x)+LR,Y(MAT_W),0);
+    arc(X(x)-LHALF,Y(0),X(x)+LHALF,Y(0),1);
+    arc(X(x)-LHALF,Y(MAT_W),X(x)+LHALF,Y(MAT_W),0);
     nLoop+=2;
   }
   for(let yv=LSP/2;yv<MAT_W-1e-6;yv+=LSP){
-    arc(X(0),Y(yv)-LR,X(0),Y(yv)+LR,0);
-    arc(X(MAT_L),Y(yv)-LR,X(MAT_L),Y(yv)+LR,1);
+    arc(X(0),Y(yv)-LHALF,X(0),Y(yv)+LHALF,0);
+    arc(X(MAT_L),Y(yv)-LHALF,X(MAT_L),Y(yv)+LHALF,1);
     nLoop+=2;
   }
 
@@ -3256,7 +3259,7 @@ function dMatPlan(blockName, blockId, spacing){
   o.push(`<rect x="${X(0)}" y="${Y(0)}" width="${MAT_L*s}" height="${MH}" fill="none" stroke="#111" stroke-width="2"/>`);
 
   // The binder labels the corner void on its own mat sheet; so does this.
-  const ox=X(10*p), oy=Y(p), tx2=X(MAT_L), ty2=Y(0)-LR-30;
+  const ox=X(10*p), oy=Y(p), tx2=X(MAT_L), ty2=Y(0)-LHALF-30;
   o.push(`<line x1="${ox}" y1="${oy}" x2="${tx2-8}" y2="${ty2+4}" stroke="#111" stroke-width="0.9"/>`);
   o.push(`<circle cx="${ox}" cy="${oy}" r="3" fill="#111"/>`);
   o.push(`<text x="${tx2}" y="${ty2}" ${F} font-size="${pt(8)}" text-anchor="end">20% opening between blocks</text>`);
@@ -3269,15 +3272,15 @@ function dMatPlan(blockName, blockId, spacing){
   o.push(`<line x1="${X(-0.42)}" y1="${Y(0)}" x2="${X(-0.42)}" y2="${Y(MAT_W)}" stroke="#000" stroke-width="1.5" marker-start="url(#pal)" marker-end="url(#par)"/>`
     +`<text x="${X(-0.42)-10}" y="${Y(MAT_W/2)}" ${F} font-size="${pt(9)}" font-weight="600" text-anchor="middle" transform="rotate(-90 ${X(-0.42)-10} ${Y(MAT_W/2)})">${MAT_W.toFixed(2)} m — ${nX} units</text>`);
 
-  const fy=Y(0)-LR-62;
+  const fy=Y(0)-LHALF-62;
   o.push(`<line x1="${X(MAT_L*0.34)}" y1="${fy}" x2="${X(MAT_L*0.66)}" y2="${fy}" stroke="#2f7da8" stroke-width="2.4" marker-end="url(#par)"/>`);
   o.push(`<text x="${X(MAT_L*0.5)}" y="${fy-10}" ${F} font-size="${pt(9)}" font-weight="700" fill="#2f7da8" text-anchor="middle">FLOW</text>`);
 
   const kx=X(0), ky=Y(MAT_W)+160, kr=(i,col,txt,dash)=>{
     const yy=ky+i*24;
     if(col==='blk'){
-      o.push(`<rect x="${kx}" y="${yy-13}" width="26" height="16" fill="#cfcbc1" stroke="#2f2c27" stroke-width="0.7"/>`);
-      o.push(`<rect x="${kx+5}" y="${yy-10}" width="16" height="10" fill="#eae7e0" stroke="#2f2c27" stroke-width="0.9"/>`);
+      o.push(`<rect x="${kx}" y="${yy-13}" width="26" height="16" fill="#fff" stroke="#111" stroke-width="0.7"/>`);
+      o.push(`<rect x="${kx+5}" y="${yy-10}" width="16" height="10" fill="#fff" stroke="#111" stroke-width="0.7"/>`);
     } else if(col==='anc'){
       o.push(`<circle cx="${kx+13}" cy="${yy-5}" r="6" fill="#97231f"/><circle cx="${kx+13}" cy="${yy-5}" r="10" fill="none" stroke="#97231f" stroke-width="1.2"/>`);
     } else {
@@ -3286,7 +3289,7 @@ function dMatPlan(blockName, blockId, spacing){
     o.push(`<text x="${kx+38}" y="${yy}" ${F} font-size="${pt(8.5)}">${txt}</text>`);
   };
   kr(0,'blk',`${blockName} unit — ${(bW*1000).toFixed(2)} mm on the subgrade, ${(tW*1000).toFixed(2)} mm across the top face, chamfered between`);
-  kr(1,'#97231f',`Cable cast in both directions; ${nLoop} loops at ${(LSP*1000).toFixed(0)} mm centres on all four sides for mat-to-mat connection`);
+  kr(1,'#111',`Cable cast in both directions, ticked where it crosses a joint; ${nLoop} loops at ${(LSP*1000).toFixed(0)} mm centres on all four sides`);
   kr(2,'anc',`Anchor at ${sp.toFixed(2)} m centres both ways — ${nAnch} per mat on this grid`);
   o.push(`<text x="${kx+38}" y="${ky+3*24}" ${F} font-size="${pt(8.5)}" fill="#5a574f">Non-woven geotextile is attached to the base of the mat during manufacturing, not laid separately.</text>`);
   o.push(`<text x="${kx+38}" y="${ky+4*24}" ${F} font-size="${pt(8.5)}" fill="#5a574f">Adjacent mats are clamped together; the gap between mats is not to exceed 50 mm, or the seam is grouted.</text>`);
@@ -3562,9 +3565,9 @@ function designRender(){
     }
     h+=`<div class="twrap" style="margin-bottom:8px"><table><thead><tr><th>Item</th><th>Description</th><th>Unit</th><th>Quantity</th></tr></thead><tbody>
       <tr><td class="hi">1.01</td><td>Excavation to formation and trim to profile</td><td>m³</td><td>${n2(r.area*0.15)}</td></tr>
-      <tr><td class="hi">1.02</td><td>Supply and lay non-woven geotextile, min 6.1 oz/yd², 600 mm laps</td><td>m²</td><td>${n2(r.area*1.10)}</td></tr>
-      <tr><td class="hi">1.03</td><td>Supply and install Cable Concrete® ${c.bk.name} mats</td><td>m²</td><td>${n2(r.area)}</td></tr>
-      <tr><td class="hi">1.04</td><td>— mats delivered, ${r.across} across × ${r.along} along the reach</td><td>no.</td><td>${n2(mats)}</td></tr>
+      <tr><td class="hi">1.02</td><td>Supply and install Cable Concrete® ${c.bk.name} mats with factory-attached geotextile</td><td>m²</td><td>${n2(r.area)}</td></tr>
+      <tr><td class="hi">1.03</td><td>— mats delivered, ${r.across} across × ${r.along} along the reach</td><td>no.</td><td>${n2(mats)}</td></tr>
+      <tr><td class="hi">1.04</td><td>— non-woven geotextile, attached to the mat base in manufacture</td><td>incl.</td><td>—</td></tr>
       <tr><td class="hi">1.05</td><td>Duckbill™ or approved anchors, ${anchorsPerMat(r.spacing)} per mat on the ${r.spacing.toFixed(2)} m grid</td><td>no.</td><td>${n2(anch)}</td></tr>
       <tr><td class="hi">1.06</td><td>302/304 stainless cable clamps</td><td>no.</td><td>${n2(mats*4)}</td></tr>
       <tr><td class="hi">1.07</td><td>Edge anchor trench 300 × 300 mm, both banks</td><td>m</td><td>${n2(2*r.L)}</td></tr>
@@ -3572,7 +3575,7 @@ function designRender(){
       <tr><td class="hi">1.09</td><td>Topsoil to block openings</td><td>m³</td><td>${n2(r.area*0.20*c.bk.t)}</td></tr>
       <tr><td class="hi">1.10</td><td>Grass seeding and straw mulch at 1–2 t/ha</td><td>m²</td><td>${n2(r.area)}</td></tr>
     </tbody></table></div>
-    <p style="font-size:13.5px;color:#c3cedd;line-height:1.6;margin-bottom:18px">Quantities to top of section including ${r.fb.toFixed(1)} m freeboard; lined perimeter ${r.P.toFixed(2)} m. Area is the pay quantity; the mat count is the delivery count, taken from the ${r.across} × ${r.along} grid, so a part-mat at an edge still counts as a mat. Rates excluded — to be priced by the engineer or quantity surveyor.</p>`;
+    <p style="font-size:13.5px;color:#c3cedd;line-height:1.6;margin-bottom:18px">Quantities to top of section including ${r.fb.toFixed(1)} m freeboard; lined perimeter ${r.P.toFixed(2)} m. Area is the pay quantity; the mat count is the delivery count, taken from the ${r.across} × ${r.along} grid, so a part-mat at an edge still counts as a mat. The geotextile is attached to the mat in manufacture and is not measured separately. Rates excluded — to be priced by the engineer or quantity surveyor.</p>`;
   }
 
   // ── BILL OF ENGINEERING MEASUREMENT AND EVALUATION ─────────────────────
@@ -3588,10 +3591,10 @@ function designRender(){
         ['A1','Clear site of vegetation, debris and loose material; trim channel formation to the profiles shown on the drawings','m²',sum(r=>r.area)],
         ['A2','Excavate to formation level and compact subgrade to uniform bearing; fill and compact all rills, gullies and voids','m³',sum(r=>r.area*0.15)],
       ]],
-      ['B','FILTER AND LINING',[
-        ['B1','Supply and lay non-woven polypropylene geotextile, minimum 6.1 oz/yd², laps 600 mm, pinned at 1 m centres','m²',sum(r=>r.area*1.10)],
-        ['B2','Supply and install Cable Concrete® articulated block mats, including transport, offloading and placement to the sections shown','m²',sum(r=>r.area)],
-        ['B3','— mats delivered, 2.44 × 4.88 m','no.',sum(r=>r.mats)],
+      ['B','LINING AND FILTER',[
+        ['B1','Supply and install Cable Concrete® articulated block mats with factory-attached non-woven geotextile, including transport, offloading and placement to the sections shown','m²',sum(r=>r.area)],
+        ['B2','— mats delivered, 2.44 × 4.88 m','no.',sum(r=>r.mats)],
+        ['B3','— non-woven geotextile, 7 oz/yd² minimum, attached to the base of the mat during manufacture. No separate filter layer is laid, lapped or pinned','incl.',null],
       ]],
       ['C','ANCHORAGE AND JOINTING',[
         ['C1','Supply and drive Duckbill™ or approved equal anchors to undisturbed soil, 1.2 m minimum, at 15° into the slope face','no.',sum(r=>r.anchors)],
@@ -3614,7 +3617,7 @@ function designRender(){
       h+=`<div class="twrap" style="margin-bottom:6px"><table>
         <thead><tr><th style="width:62px">Item</th><th>${code} — ${title}</th><th style="width:62px">Unit</th><th style="width:96px">Quantity</th><th style="width:86px">Rate</th><th style="width:100px">Amount</th></tr></thead><tbody>`;
       for(const [it,desc,unit,qty] of rows)
-        h+=`<tr><td class="hi">${it}</td><td style="font-family:inherit">${desc}</td><td>${unit}</td><td>${n2(qty)}</td><td></td><td></td></tr>`;
+        h+=`<tr><td class="hi">${it}</td><td style="font-family:inherit">${desc}</td><td>${unit}</td><td>${qty==null?'—':n2(qty)}</td><td></td><td></td></tr>`;
       h+=`</tbody></table></div>`;
     }
     h+=`<div class="twrap" style="margin-bottom:20px"><table>
