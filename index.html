@@ -125,17 +125,24 @@ h1,h2,h3{letter-spacing:.01em;color:#f8fafc}
    which fits a reading column. It opts into the full width instead, and on a
    real desktop splits into inputs beside output so the engineer can change a
    figure and watch the section redraw without scrolling. */
-.wrap.wide{max-width:1400px}
-.dsplit{display:grid;gap:22px;grid-template-columns:1fr}
+.wrap.wide{max-width:min(1860px,97vw)}
+.dsplit{display:grid;gap:26px;grid-template-columns:1fr}
 @media(min-width:1100px){
-  .dsplit{grid-template-columns:400px minmax(0,1fr);align-items:start}
+  .dsplit{grid-template-columns:450px minmax(0,1fr);align-items:start}
   .dsplit > .dcol-in{position:sticky;top:16px}
+  .wrap.wide{padding-left:26px;padding-right:26px}
 }
-.dfield{display:block;margin-bottom:11px}
-.dfield span{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#9aa9bd;margin-bottom:4px}
-.dfield input,.dfield select{width:100%;background:#0a0e14;border:1px solid #1e3a5f;border-radius:7px;padding:9px 11px;color:#e2e8f0;font-size:14px;font-family:inherit}
+.dfield{display:block;margin-bottom:13px}
+.dfield span{display:block;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:#c3cedd;margin-bottom:5px;font-weight:600}
+.dfield input,.dfield select{width:100%;background:#0a0e14;border:1px solid #2a4f7a;border-radius:7px;padding:11px 13px;color:#f1f5f9;font-size:15.5px;font-family:inherit}
 .dfield input:focus,.dfield select:focus{outline:2px solid #4ade80;outline-offset:1px;border-color:#4ade80}
-.drow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+/* The design page carries long explanatory lines; they were set too small and
+   too dim to read comfortably on a laptop. */
+#pg-design p{font-size:14.5px;line-height:1.75;color:#dbe4ef}
+#pg-design h2{font-size:20px}
+#pg-design h3{font-size:16px}
+@media(min-width:1100px){ #pg-design p{font-size:15.5px} #pg-design h2{font-size:22px} }
 .page{display:none}.page.on{display:block}
 button{cursor:pointer;font-family:inherit;transition:all .15s}
 .bp{background:#22c55e;color:#fff;border:none;border-radius:10px;padding:14px 28px;font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
@@ -167,9 +174,17 @@ select option{background:#0f172a;color:#f1f5f9}
 .tab:hover{border-color:#22c55e;color:#4ade80}
 .tab.on{border-color:#22c55e;color:#4ade80;background:rgba(74,222,128,.08)}
 .twrap{overflow-x:auto;border-radius:8px;border:1px solid #1e3a5f;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{background:#1a2232;color:#b9c4d4;padding:10px 12px;text-align:left;font-size:11px;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid #1e3a5f;white-space:nowrap}
-td{padding:9px 12px;border-bottom:1px solid #1e2d42;color:#e2e8f0;font-family:monospace;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:#1a2232;color:#cbd5e1;padding:11px 13px;text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid #1e3a5f;white-space:nowrap}
+td{padding:10px 13px;border-bottom:1px solid #1e2d42;color:#eef3f9;font-family:monospace;font-size:13.5px}
+/* Dense engineering tables are the bulk of the design output, and a 12px
+   monospace column is punishing on a laptop. Desktop gets a real step up;
+   the phone keeps the compact sizes above. */
+@media(min-width:1100px){
+  table{font-size:15px}
+  th{font-size:12.5px;padding:12px 15px}
+  td{font-size:15px;padding:12px 15px}
+}
 tr:last-child td{border-bottom:none}
 td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
 .ai{display:flex;gap:12px;background:#111827;border:1px solid #1e3a5f;border-radius:10px;padding:12px 16px;margin-bottom:8px}
@@ -459,19 +474,19 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
 <!-- ── DESIGN DOCUMENT TOOL ── -->
 <div class="page" id="pg-design" style="padding-top:24px">
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-    <button class="bs" onclick="show('intro')" style="font-size:13px;padding:8px 14px">← Back to Home</button>
+    <button class="bs" onclick="show('intro')" style="font-size:15px;padding:8px 14px">← Back to Home</button>
   </div>
 
   <div class="sechdr" style="border-bottom-color:rgba(96,165,250,.35)">
     <div class="sn" style="background:#60a5fa;color:#0a0e14">📐</div>
-    <h2 style="font-size:18px;font-weight:700;color:#fff">Channel Design &amp; Document Builder</h2>
+    <h2 style="font-size:20px;font-weight:700;color:#fff">Channel Design &amp; Document Builder</h2>
   </div>
 
-  <p style="font-size:13px;color:#cbd5e1;line-height:1.7;margin-bottom:6px">
+  <p style="font-size:15px;color:#e3eaf4;line-height:1.7;margin-bottom:6px">
     Enter each reach. The tool sizes the section against your design flow, selects the Cable Concrete® block
     on velocity <em>and</em> shear together, draws the dimensioned cross-section, and builds the quantity bill.
   </p>
-  <p style="font-size:12px;color:#9aa9bd;line-height:1.65;margin-bottom:18px">
+  <p style="font-size:14px;color:#c3cedd;line-height:1.65;margin-bottom:18px">
     Cable Concrete® is specified only where the hydraulics support it. Reaches it cannot carry are reported as
     such rather than forced. Discharge is your input — the tool does no hydrology. Output is for the engineer of
     record to review, amend and approve.
@@ -480,7 +495,7 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
   <div class="dsplit">
     <div class="dcol-in">
       <div class="card" style="border-color:rgba(96,165,250,.25)">
-        <h3 style="font-size:14px;font-weight:700;color:#fff;margin:0 0 12px">Reach</h3>
+        <h3 style="font-size:15.5px;font-weight:700;color:#fff;margin:0 0 12px">Reach</h3>
         <label class="dfield"><span>Reach name / ID</span><input id="d-name" value="RFG 1-2" autocomplete="off"></label>
         <div class="drow">
           <label class="dfield"><span>Chainage from</span><input id="d-ch1" value="0+000" autocomplete="off"></label>
@@ -501,27 +516,31 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
           <label class="dfield"><span>Clear depth (m)</span><input id="d-h" type="number" value="1.2" min="0.1" step="0.05"></label>
           <label class="dfield"><span>Bed slope (%)</span><input id="d-s" type="number" value="2.1" min="0.01" step="0.01"></label>
         </div>
-        <label class="dfield"><span>Subgrade / anchor condition</span>
+        <label class="dfield"><span>Subgrade condition</span>
           <select id="d-soil">
-            <option value="good">Good soil — anchors at 2.44 m centres</option>
-            <option value="poor">Poor soil — anchors at 1.22 m centres</option>
+            <option value="good">Good soil / gentle — anchor every mat width (2.44 m), 2 per mat</option>
+            <option value="poor">Poor soil / steep — anchor every half mat width (1.22 m), 8 per mat</option>
           </select>
         </label>
+        <p style="font-size:13px;color:#c3cedd;line-height:1.6;margin:-4px 0 10px">
+          Mats are laid side by side and clamped into one continuous unit, so the anchor grid follows the
+          2.44 × 4.88 m mat rather than an arbitrary spacing. Anchor counts come out whole per mat.
+        </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-          <button class="bp" onclick="designAddReach()" style="flex:1;min-width:150px;font-size:14px;padding:11px 16px">Add reach to schedule</button>
-          <button class="bs" onclick="designClear()" style="font-size:13px">Clear all</button>
+          <button class="bp" onclick="designAddReach()" style="flex:1;min-width:150px;font-size:15.5px;padding:11px 16px">Add reach to schedule</button>
+          <button class="bs" onclick="designClear()" style="font-size:15px">Clear all</button>
         </div>
-        <div id="d-msg" role="status" aria-live="polite" style="font-size:12px;color:#fbbf24;margin-top:9px;min-height:16px;line-height:1.5"></div>
+        <div id="d-msg" role="status" aria-live="polite" style="font-size:14px;color:#fbbf24;margin-top:9px;min-height:16px;line-height:1.5"></div>
       </div>
 
       <div class="card" style="border-color:rgba(96,165,250,.25)">
-        <h3 style="font-size:14px;font-weight:700;color:#fff;margin:0 0 6px">Longitudinal levels <span style="font-weight:400;color:#9aa9bd;font-size:11.5px">— optional</span></h3>
-        <p style="font-size:11.5px;color:#9aa9bd;line-height:1.6;margin:0 0 9px">
-          Paste from your survey: one row per station, <strong style="color:#cbd5e1">chainage, ground level, invert level</strong>.
+        <h3 style="font-size:15.5px;font-weight:700;color:#fff;margin:0 0 6px">Longitudinal levels <span style="font-weight:400;color:#c3cedd;font-size:14px">— optional</span></h3>
+        <p style="font-size:14px;color:#c3cedd;line-height:1.6;margin:0 0 9px">
+          Paste from your survey: one row per station, <strong style="color:#e3eaf4">chainage, ground level, invert level</strong>.
           Chainage as <code style="color:#86efac">0+240</code> or <code style="color:#86efac">240</code>. Comma, tab or space separated.
         </p>
-        <textarea id="d-levels" rows="6" spellcheck="false" style="width:100%;background:#0a0e14;border:1px solid #1e3a5f;border-radius:7px;padding:9px 11px;color:#e2e8f0;font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.55;resize:vertical" placeholder="0+000, 612.40, 610.90&#10;0+050, 611.85, 610.38&#10;0+100, 611.10, 609.85&#10;0+150, 610.55, 609.33&#10;0+200, 609.90, 608.80"></textarea>
-        <button class="bs" onclick="designRender()" style="margin-top:9px;font-size:13px;width:100%">Draw longitudinal profile</button>
+        <textarea id="d-levels" rows="6" spellcheck="false" style="width:100%;background:#0a0e14;border:1px solid #1e3a5f;border-radius:7px;padding:9px 11px;color:#e2e8f0;font-size:14.5px;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.55;resize:vertical" placeholder="0+000, 612.40, 610.90&#10;0+050, 611.85, 610.38&#10;0+100, 611.10, 609.85&#10;0+150, 610.55, 609.33&#10;0+200, 609.90, 608.80"></textarea>
+        <button class="bs" onclick="designRender()" style="margin-top:9px;font-size:15px;width:100%">Draw longitudinal profile</button>
       </div>
     </div>
 
@@ -2201,6 +2220,16 @@ function sendToSheets(payload,onDone){
 // test. Kept inline here because index.html is a plain script, not a module,
 // and the app must keep working offline.
 const GAMMA_W = 9810;                       // N/m3
+// Mats are laid side by side and clamped into one continuous unit, so the
+// anchor grid is set by the mat, not by a spacing chosen independently of it.
+// The binder's own schedule already says so — "1 anchor per 16 ft centre,
+// 1–2 per 8 ft side edge" is 4.88 m and 2.44 m, the mat's own dimensions.
+// Spacings that divide the mat therefore give whole anchors per mat:
+//   4.88 m (mat length)      0.5 per mat
+//   2.44 m (mat width)       2   per mat
+//   1.22 m (half mat width)  8   per mat
+const MAT_W = 2.44, MAT_L = 4.88, MAT_A = 11.90;
+const anchorsPerMat = sp => (MAT_W/sp) * (MAT_L/sp);
 let designReaches = [];
 
 const _dArea  = (b,y,z) => (b + z*y)*y;
@@ -2285,12 +2314,17 @@ function designAddReach(){
 
   const fb=dFreeboard(Q), H=h+fb;
   const P=_dPerim(b,H,z), area=P*L;
-  const spacing = g('d-soil')==='poor' ? 1.22 : 2.44;
+  const spacing = g('d-soil')==='poor' ? MAT_W/2 : MAT_W;
+  // Mats arrive whole, so the delivery count comes from the grid, not from
+  // dividing the area: a part-mat at an edge is still a mat on the lorry.
+  // Area stays the pay quantity.
+  const across=Math.ceil(P/MAT_W), along=Math.ceil(L/MAT_L), mats=across*along;
+  const anchors=Math.ceil(mats*anchorsPerMat(spacing));
 
   designReaches.push({
     name:g('d-name')||`Reach ${designReaches.length+1}`,
     ch:`${g('d-ch1')} – ${g('d-ch2')}`, L, b, top:rect?b:top, h, z, S, Q, rect,
-    fb, H, P, area, spacing, chosen, trial, steep
+    fb, H, P, area, spacing, across, along, mats, anchors, chosen, trial, steep
   });
   say(chosen ? `Added — ${chosen.bk.name} at FoS ${chosen.sel.fos.toFixed(2)}.` : 'Added — no standard block carries this reach; see the note.', chosen?'#86efac':'#fbbf24');
   designRender();
@@ -2533,7 +2567,7 @@ function designRender(){
   let h='';
 
   if(designReaches.length){
-  h+=`<div class="sechdr"><div class="sn">01</div><h2 style="font-size:17px;font-weight:700;color:#fff">Reach Schedule</h2></div>
+  h+=`<div class="sechdr"><div class="sn">01</div><h2 style="font-size:19px;font-weight:700;color:#fff">Reach Schedule</h2></div>
   <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>FoS</th></tr></thead><tbody>`;
   for(const r of designReaches){
     const c=r.chosen;
@@ -2549,7 +2583,7 @@ function designRender(){
   h+=`</tbody></table></div>`;
 
   const none=designReaches.filter(r=>!r.chosen);
-  if(none.length) h+=`<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:8px;padding:12px 14px;margin:12px 0;font-size:12.5px;color:#fcd34d;line-height:1.65">
+  if(none.length) h+=`<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:8px;padding:12px 14px;margin:12px 0;font-size:14.5px;color:#fcd34d;line-height:1.65">
     ⚠ ${none.map(r=>esc(r.name)).join(', ')} — no standard block carries the flow within the stated depth. Deepen or widen the section, flatten the gradient, or specify an engineered anchored design with IECS Africa.</div>`;
   }
 
@@ -2557,9 +2591,9 @@ function designRender(){
     const fall=levels[0].il-levels[levels.length-1].il;
     const run=levels[levels.length-1].ch-levels[0].ch;
     const maxCut=Math.max(...levels.map(r=>r.gl-r.il));
-    h+=`<div class="sechdr"><div class="sn">02</div><h2 style="font-size:17px;font-weight:700;color:#fff">Longitudinal Profile</h2></div>
+    h+=`<div class="sechdr"><div class="sn">02</div><h2 style="font-size:19px;font-weight:700;color:#fff">Longitudinal Profile</h2></div>
       <div style="margin-bottom:8px">${dProfile(levels)}</div>
-      <p style="font-size:11.5px;color:#9aa9bd;line-height:1.65;margin-bottom:20px">
+      <p style="font-size:14px;color:#c3cedd;line-height:1.65;margin-bottom:20px">
         ${levels.length} stations over ${n2(run)} m · invert falls ${fall.toFixed(2)} m, mean gradient
         ${run>0?((fall/run)*100).toFixed(2):'—'}% · deepest cut ${maxCut.toFixed(2)} m.
         Levels as supplied by the engineer; the tool does not survey or interpolate between stations.
@@ -2568,32 +2602,35 @@ function designRender(){
 
   for(const r of designReaches){
     if(!r.chosen) continue;
-    const c=r.chosen, mats=Math.ceil(r.area/11.90), anch=Math.ceil(r.area/(r.spacing*r.spacing));
-    h+=`<div class="sechdr"><div class="sn">▣</div><h2 style="font-size:16px;font-weight:700;color:#fff">${esc(r.name)} — ${esc(r.ch)}</h2></div>`;
+    const c=r.chosen, mats=r.mats, anch=r.anchors;
+    h+=`<div class="sechdr"><div class="sn">▣</div><h2 style="font-size:18px;font-weight:700;color:#fff">${esc(r.name)} — ${esc(r.ch)}</h2></div>`;
     h+=`<div style="margin-bottom:14px">${dSection(r)}</div>`;
     h+=`<div class="twrap" style="margin-bottom:8px"><table><thead><tr><th>Item</th><th>Description</th><th>Unit</th><th>Quantity</th></tr></thead><tbody>
       <tr><td class="hi">1.01</td><td>Excavation to formation and trim to profile</td><td>m³</td><td>${n2(r.area*0.15)}</td></tr>
       <tr><td class="hi">1.02</td><td>Supply and lay non-woven geotextile, min 6.1 oz/yd², 600 mm laps</td><td>m²</td><td>${n2(r.area*1.10)}</td></tr>
       <tr><td class="hi">1.03</td><td>Supply and install Cable Concrete® ${c.bk.name} mats</td><td>m²</td><td>${n2(r.area)}</td></tr>
-      <tr><td class="hi">1.04</td><td>— equivalent number of 2.44 × 4.88 m (11.90 m²) mats</td><td>no.</td><td>${n2(mats)}</td></tr>
-      <tr><td class="hi">1.05</td><td>Duckbill™ or approved anchors, driven to undisturbed soil</td><td>no.</td><td>${n2(anch)}</td></tr>
+      <tr><td class="hi">1.04</td><td>— mats delivered, ${r.across} across × ${r.along} along the reach</td><td>no.</td><td>${n2(mats)}</td></tr>
+      <tr><td class="hi">1.05</td><td>Duckbill™ or approved anchors, ${anchorsPerMat(r.spacing)} per mat on the ${r.spacing.toFixed(2)} m grid</td><td>no.</td><td>${n2(anch)}</td></tr>
       <tr><td class="hi">1.06</td><td>302/304 stainless cable clamps</td><td>no.</td><td>${n2(mats*4)}</td></tr>
       <tr><td class="hi">1.07</td><td>Edge anchor trench 300 × 300 mm, both banks</td><td>m</td><td>${n2(2*r.L)}</td></tr>
       <tr><td class="hi">1.08</td><td>Compacted granular backfill to anchor trench</td><td>m³</td><td>${n2(2*r.L*0.09)}</td></tr>
       <tr><td class="hi">1.09</td><td>Topsoil to block openings</td><td>m³</td><td>${n2(r.area*0.20*c.bk.t)}</td></tr>
       <tr><td class="hi">1.10</td><td>Grass seeding and straw mulch at 1–2 t/ha</td><td>m²</td><td>${n2(r.area)}</td></tr>
     </tbody></table></div>
-    <p style="font-size:11px;color:#9aa9bd;line-height:1.6;margin-bottom:18px">Quantities to top of section including ${r.fb.toFixed(1)} m freeboard; lined perimeter ${r.P.toFixed(2)} m. Rates excluded — to be priced by the engineer or quantity surveyor.</p>`;
+    <p style="font-size:13.5px;color:#c3cedd;line-height:1.6;margin-bottom:18px">Quantities to top of section including ${r.fb.toFixed(1)} m freeboard; lined perimeter ${r.P.toFixed(2)} m. Area is the pay quantity; the mat count is the delivery count, taken from the ${r.across} × ${r.along} grid, so a part-mat at an edge still counts as a mat. Rates excluded — to be priced by the engineer or quantity surveyor.</p>`;
   }
 
-  const tot=designReaches.filter(r=>r.chosen).reduce((a,r)=>a+r.area,0);
+  const carried=designReaches.filter(r=>r.chosen);
+  const tot=carried.reduce((a,r)=>a+r.area,0);
+  const totMats=carried.reduce((a,r)=>a+r.mats,0);
+  const totAnch=carried.reduce((a,r)=>a+r.anchors,0);
   const totL=designReaches.reduce((a,r)=>a+r.L,0);
 
   if(designReaches.length){
     const heaviest=designReaches.filter(r=>r.chosen).sort((a,b)=>b.chosen.bk.t-a.chosen.bk.t)[0];
     const sp=Math.min(...designReaches.map(r=>r.spacing));
-    h+=`<div class="sechdr"><div class="sn">03</div><h2 style="font-size:17px;font-weight:700;color:#fff">Standard Details</h2></div>
-      <p style="font-size:11.5px;color:#9aa9bd;line-height:1.65;margin-bottom:12px">
+    h+=`<div class="sechdr"><div class="sn">03</div><h2 style="font-size:19px;font-weight:700;color:#fff">Standard Details</h2></div>
+      <p style="font-size:14px;color:#c3cedd;line-height:1.65;margin-bottom:12px">
         Construction details per the Cable Concrete® Engineering Binder, Part 6. These accompany every
         installation and are not reach-specific. Not to scale.
       </p>
@@ -2603,13 +2640,13 @@ function designRender(){
   }
 
   h+=`<div class="card" style="border-color:rgba(74,222,128,.3)">
-    <div style="font-size:13px;color:#cbd5e1;line-height:1.8">
+    <div style="font-size:15px;color:#e3eaf4;line-height:1.8">
       <strong style="color:#86efac">Scheme total</strong><br>
-      ${designReaches.length} reach${designReaches.length===1?'':'es'} · ${n2(totL)} m · ${n2(tot)} m² of Cable Concrete® lining · ${n2(Math.ceil(tot/11.90))} mats
+      ${designReaches.length} reach${designReaches.length===1?'':'es'} · ${n2(totL)} m · ${n2(tot)} m² of Cable Concrete® lining · ${n2(totMats)} mats · ${n2(totAnch)} anchors
     </div></div>
   <div style="display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 30px">
-    <button class="bp no-print" onclick="window.print()" style="font-size:14px">🖨 Print / Save as PDF</button>
-    <button class="bs no-print" onclick="requestDesignPack()" style="font-size:13px">📨 Request full document pack</button>
+    <button class="bp no-print" onclick="window.print()" style="font-size:15.5px">🖨 Print / Save as PDF</button>
+    <button class="bs no-print" onclick="requestDesignPack()" style="font-size:15px">📨 Request full document pack</button>
   </div>`;
   out.innerHTML=h;
 }
