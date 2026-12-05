@@ -214,7 +214,21 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
   .hdr{gap:8px}
   #install-cta{width:100%}
 }
+.sheetwrap{border:1px solid #2a4f7a;border-radius:10px;overflow:hidden;margin-bottom:16px;background:#0a0e14}
+.sheethead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:9px 14px;background:#111827;border-bottom:1px solid #2a4f7a}
+.sheetno{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700;color:#60a5fa;letter-spacing:.04em}
+.sheettitle{font-size:14px;font-weight:700;color:#fff;flex:1;min-width:0}
+.sheetmeta{font-size:12px;color:#c3cedd}
+.sheetbody{padding:10px}
 @media print{
+  /* One drawing per page, so the set prints as a book. */
+  .sheetwrap{break-inside:avoid;break-after:page;border:1px solid #000;background:#fff}
+  .sheethead{background:#fff;border-bottom:1px solid #000}
+  .sheetno,.sheettitle,.sheetmeta{color:#000!important}
+  .sheetwrap:last-of-type{break-after:auto}
+  table{break-inside:auto} tr{break-inside:avoid}
+  thead{display:table-header-group}
   .hdr,.no-print{display:none!important}
   body{background:#fff!important;color:#000!important;font-size:12px}
   .card{background:#fff!important;border:1px solid #ccc!important;break-inside:avoid}
@@ -2667,6 +2681,19 @@ function designRender(){
   const n2=v=>v.toLocaleString('en',{maximumFractionDigits:0});
   let h='';
 
+  // Drawings are numbered as they are produced and listed in a register at
+  // the end, so the output reads as a set rather than as loose figures.
+  const register=[];
+  const sheet=(title,meta,svg)=>{
+    const no='CC-'+String(register.length+1).padStart(3,'0');
+    register.push({no,title,meta});
+    return `<div class="sheetwrap"><div class="sheethead">
+      <span class="sheetno">${no}</span>
+      <span class="sheettitle">${esc(title)}</span>
+      <span class="sheetmeta">${esc(meta)}</span>
+    </div><div class="sheetbody">${svg}</div></div>`;
+  };
+
   if(designReaches.length){
   h+=`<div class="sechdr"><div class="sn">01</div><h2 style="font-size:19px;font-weight:700;color:#fff">Reach Schedule</h2></div>
   <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section &amp; side slope</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>Margin</th><th>Factor of safety</th></tr></thead><tbody>`;
@@ -2695,7 +2722,7 @@ function designRender(){
     const run=levels[levels.length-1].ch-levels[0].ch;
     const maxCut=Math.max(...levels.map(r=>r.gl-r.il));
     h+=`<div class="sechdr"><div class="sn">02</div><h2 style="font-size:19px;font-weight:700;color:#fff">Longitudinal Profile</h2></div>
-      <div style="margin-bottom:8px">${dProfile(levels)}</div>
+      ${sheet('Longitudinal profile', `${levels.length} stations · ${n2(run)} m`, dProfile(levels))}
       <p style="font-size:14px;color:#c3cedd;line-height:1.65;margin-bottom:20px">
         ${levels.length} stations over ${n2(run)} m · invert falls ${fall.toFixed(2)} m, mean gradient
         ${run>0?((fall/run)*100).toFixed(2):'—'}% · deepest cut ${maxCut.toFixed(2)} m.
@@ -2707,7 +2734,8 @@ function designRender(){
     if(!r.chosen) continue;
     const c=r.chosen, mats=r.mats, anch=r.anchors;
     h+=`<div class="sechdr"><div class="sn">▣</div><h2 style="font-size:18px;font-weight:700;color:#fff">${esc(r.name)} — ${esc(r.ch)}</h2></div>`;
-    h+=`<div style="margin-bottom:14px">${dSection(r)}</div>`;
+    h+=sheet(`Typical cross-section — ${r.name}`,
+             `${r.ch} · ${r.rect?'rectangular':'trapezoidal'} · ${c.bk.name}`, dSection(r));
     if(r.fos){
       const v=dSFVerdict(r.fos.SF);
       h+=`<div class="card" style="border-color:${v.c}40;margin-bottom:12px">
@@ -2748,6 +2776,55 @@ function designRender(){
     <p style="font-size:13.5px;color:#c3cedd;line-height:1.6;margin-bottom:18px">Quantities to top of section including ${r.fb.toFixed(1)} m freeboard; lined perimeter ${r.P.toFixed(2)} m. Area is the pay quantity; the mat count is the delivery count, taken from the ${r.across} × ${r.along} grid, so a part-mat at an edge still counts as a mat. Rates excluded — to be priced by the engineer or quantity surveyor.</p>`;
   }
 
+  // ── BILL OF ENGINEERING MEASUREMENT AND EVALUATION ─────────────────────
+  // Rate and Amount stay blank by design: the engineer or quantity surveyor
+  // prices it. Quantities are measured to the top of section including
+  // freeboard, and the mat figure is the delivery count from the grid rather
+  // than area over mat area, because a part-mat at an edge still arrives whole.
+  const carried0=designReaches.filter(r=>r.chosen);
+  if(carried0.length){
+    const sum=f=>carried0.reduce((a,r)=>a+f(r),0);
+    const bill=[
+      ['A','PREPARATION',[
+        ['A1','Clear site of vegetation, debris and loose material; trim channel formation to the profiles shown on the drawings','m²',sum(r=>r.area)],
+        ['A2','Excavate to formation level and compact subgrade to uniform bearing; fill and compact all rills, gullies and voids','m³',sum(r=>r.area*0.15)],
+      ]],
+      ['B','FILTER AND LINING',[
+        ['B1','Supply and lay non-woven polypropylene geotextile, minimum 6.1 oz/yd², laps 600 mm, pinned at 1 m centres','m²',sum(r=>r.area*1.10)],
+        ['B2','Supply and install Cable Concrete® articulated block mats, including transport, offloading and placement to the sections shown','m²',sum(r=>r.area)],
+        ['B3','— mats delivered, 2.44 × 4.88 m','no.',sum(r=>r.mats)],
+      ]],
+      ['C','ANCHORAGE AND JOINTING',[
+        ['C1','Supply and drive Duckbill™ or approved equal anchors to undisturbed soil, 1.2 m minimum, at 15° into the slope face','no.',sum(r=>r.anchors)],
+        ['C2','Supply and fit 302/304 stainless steel cable clamps, minimum two per connection point, torqued to specification','no.',sum(r=>r.mats*4)],
+        ['C3','Excavate edge anchor trench 300 × 300 mm to both banks; fold mat and geotextile in','m',sum(r=>2*r.L)],
+        ['C4','Supply, place and compact granular backfill to anchor trench','m³',sum(r=>2*r.L*0.09)],
+      ]],
+      ['D','FINISHING AND RESTORATION',[
+        ['D1','Supply and place topsoil to block openings','m³',sum(r=>r.area*0.20*(r.chosen?r.chosen.bk.t:0.12))],
+        ['D2','Seed with locally appropriate grass species and apply straw mulch at 1–2 t/ha; protect from flow for 30 days','m²',sum(r=>r.area)],
+      ]],
+    ];
+    h+=`<div class="sechdr"><div class="sn">B</div><h2 style="font-size:19px;font-weight:700;color:#fff">Bill of Engineering Measurement and Evaluation</h2></div>
+      <p style="font-size:13.5px;color:#c3cedd;line-height:1.7;margin-bottom:12px">
+        Measured to the top of section including freeboard. Rate and Amount are left for the engineer or
+        quantity surveyor — nothing here is priced. Excludes earthworks beyond channel formation,
+        temporary works and flow diversion.
+      </p>`;
+    for(const [code,title,rows] of bill){
+      h+=`<div class="twrap" style="margin-bottom:6px"><table>
+        <thead><tr><th style="width:62px">Item</th><th>${code} — ${title}</th><th style="width:62px">Unit</th><th style="width:96px">Quantity</th><th style="width:86px">Rate</th><th style="width:100px">Amount</th></tr></thead><tbody>`;
+      for(const [it,desc,unit,qty] of rows)
+        h+=`<tr><td class="hi">${it}</td><td style="font-family:inherit">${desc}</td><td>${unit}</td><td>${n2(qty)}</td><td></td><td></td></tr>`;
+      h+=`</tbody></table></div>`;
+    }
+    h+=`<div class="twrap" style="margin-bottom:20px"><table>
+      <thead><tr><th>Collection</th><th style="width:100px">Amount</th></tr></thead><tbody>
+      ${bill.map(([c,t])=>`<tr><td class="hi">${c} — ${t}</td><td></td></tr>`).join('')}
+      <tr><td class="hi">TOTAL CARRIED TO SUMMARY</td><td></td></tr>
+      </tbody></table></div>`;
+  }
+
   const carried=designReaches.filter(r=>r.chosen);
   const tot=carried.reduce((a,r)=>a+r.area,0);
   const totMats=carried.reduce((a,r)=>a+r.mats,0);
@@ -2762,9 +2839,18 @@ function designRender(){
         Construction details per the Cable Concrete® Engineering Binder, Part 6. These accompany every
         installation and are not reach-specific. Not to scale.
       </p>
-      <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));margin-bottom:22px">
-        ${dDetails(heaviest?heaviest.chosen.bk.name:'Cable Concrete®', isFinite(sp)?sp:2.44).map(s=>`<div>${s}</div>`).join('')}
-      </div>`;
+      `;
+    const dtitles=['Anchor detail','Edge anchor trench','Placement and overlap','Cable clamping'];
+    h+=dDetails(heaviest?heaviest.chosen.bk.name:'Cable Concrete®', isFinite(sp)?sp:2.44)
+        .map((g,i)=>sheet(dtitles[i],'Standard detail · not to scale',g)).join('');
+  }
+
+  if(register.length){
+    h+=`<div class="sechdr"><div class="sn">R</div><h2 style="font-size:19px;font-weight:700;color:#fff">Drawing Register</h2></div>
+      <div class="twrap" style="margin-bottom:20px"><table>
+        <thead><tr><th style="width:92px">Sheet</th><th>Title</th><th>Detail</th><th style="width:66px">Rev</th></tr></thead><tbody>
+        ${register.map(d=>`<tr><td class="hi">${d.no}</td><td style="font-family:inherit">${esc(d.title)}</td><td style="font-family:inherit">${esc(d.meta)}</td><td>—</td></tr>`).join('')}
+        </tbody></table></div>`;
   }
 
   h+=`<div class="card" style="border-color:rgba(74,222,128,.3)">
