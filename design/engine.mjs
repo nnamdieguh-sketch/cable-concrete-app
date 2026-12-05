@@ -103,10 +103,15 @@ export function safetyFactor(o){
   const th0 = Math.atan(S0);        // bed slope angle
   const th1 = Math.atan(1/Zeff);    // side slope angle
 
-  const l1 = h/2;
-  const l2 = Math.sqrt(L*L + W*W)/2;
-  const l4 = l2;
-  const l3 = 0.8*h;
+  // Moment arms. Derived from the unit's dimensions by the TEK relations
+  // unless the manufacturer publishes their own, which override: IECS Table 2
+  // gives l1 = 51.56 mm for CC 35 where h/2 would be 60.25, because their arm
+  // is measured to the pivot of the tapered block rather than to mid-height,
+  // and l2 as half the block WIDTH rather than half the plan diagonal.
+  const l1 = o.l1 ?? h/2;
+  const l2 = o.l2 ?? Math.sqrt(L*L + W*W)/2;
+  const l4 = o.l4 ?? l2;
+  const l3 = o.l3 ?? 0.8*h;
 
   const aTh = Math.sqrt(Math.cos(th1)**2 - Math.sin(th0)**2);
   const th  = Math.atan(Math.tan(th0)/Math.tan(th1));

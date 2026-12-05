@@ -516,6 +516,12 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
           <label class="dfield"><span>Clear depth (m)</span><input id="d-h" type="number" value="1.2" min="0.1" step="0.05"></label>
           <label class="dfield"><span>Longitudinal gradient (%)</span><input id="d-s" type="number" value="2.1" min="0.01" step="0.01"></label>
         </div>
+        <label class="dfield"><span>Block protrusion ΔZ (mm)</span><input id="d-dz" type="number" value="12.7" min="0" step="0.1"></label>
+        <p style="font-size:13px;color:#c3cedd;line-height:1.6;margin:-4px 0 12px">
+          How far one block may stand proud of the matrix through placement or subgrade irregularity.
+          TEK 11-12A assumes 6–13 mm; 12.7 mm is the conservative end and the value IECS's own tool
+          defaults to. It drives the additional drag and lift, and on light blocks it dominates.
+        </p>
         <label class="dfield"><span>Subgrade condition</span>
           <select id="d-soil">
             <option value="good">Good soil / gentle — anchor every mat width (2.44 m), 2 per mat</option>
@@ -815,7 +821,7 @@ const BMETA={
   CC45:{name:"CC 45",c:"#f59e0b"},
   CC70:{name:"CC 70",c:"#f87171"},
 };
-let B=null, MILD=null, STEEP=null, MN=null, SAFL35=null, SAFL45=null, ANCHORS=null, COMPS=null, PRICING=null;
+let B=null, MILD=null, STEEP=null, MN=null, SAFL35=null, SAFL45=null, ANCHORS=null, COMPS=null, PRICING=null, IECSB=null, IECST=null;
 
 // Single-flight async loader for the proprietary engineering tables. Triggered
 // when the user reaches the contact form so the data is usually ready by the
@@ -827,7 +833,7 @@ function loadEngineeringData(){
   if(_engDataPromise) return _engDataPromise;
   _engDataPromise=fetch('/api/engineering-data',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
     .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-    .then(d=>{B=d.B;MILD=d.MILD;STEEP=d.STEEP;MN=d.MN;SAFL35=d.SAFL35;SAFL45=d.SAFL45;ANCHORS=d.ANCHORS;COMPS=d.COMPS;PRICING=d.PRICING||null;})
+    .then(d=>{B=d.B;MILD=d.MILD;STEEP=d.STEEP;MN=d.MN;SAFL35=d.SAFL35;SAFL45=d.SAFL45;ANCHORS=d.ANCHORS;COMPS=d.COMPS;PRICING=d.PRICING||null;IECSB=d.IECS_BLOCK||null;IECST=d.IECS_TAU_C||null;})
     .catch(e=>{_engDataPromise=null;throw e;});
   return _engDataPromise;
 }
@@ -2291,6 +2297,78 @@ function dSelect(blocks,V,tau){
   });
 }
 
+
+// ── NCMA FACTOR OF SAFETY (TEK 11-12A Table 1) ───────────────────────────────
+// Moment balance about the block's downstream bottom edge at incipient
+// failure, where failure is loss of intimate contact with the subgrade rather
+// than sliding. Validated against the TEK worked example in design/engine.mjs,
+// which reproduces its published SF of 2.43.
+//
+// Every input comes from IECS Table 2 in the Engineering Binder: moment arms,
+// submerged weight and critical shear. Nothing here is derived from block
+// dimensions, and nothing uses the `sh` values in B — those are permissible
+// design shear, roughly a third of critical, and feeding them to this
+// calculation collapses the result.
+const IECS_KEY = { CC35:'CC35', CC45:'CC45', CC70:'CC70' };   // CC G2: paving, no FoS
+
+/**
+ * Critical shear for over-turning with no cable interaction, interpolated on
+ * bed slope. Table 2 tabulates level, 4H:1V, 3H:1V, 2H:1V and 1.5H:1V; a
+ * channel gradient of 1–3% sits far below the flattest tabulated face, so it
+ * reads essentially the level-bed value. The steeper rows exist for
+ * embankment and overtopping duty.
+ *
+ * Cable interaction is deliberately not used. Table 2 publishes it — it
+ * roughly doubles sliding resistance — but it applies to the sliding mode,
+ * and the NCMA method this implements credits no cable contribution at all.
+ */
+function dTauC(blockId, S){
+  if(!IECST || !IECSB) return null;
+  const key=IECS_KEY[blockId]; if(!key) return null;
+  const col=IECST.order.indexOf(key); if(col<0) return null;
+  const rows=Object.keys(IECST).filter(k=>k!=='order')
+    .map(k=>({ s:IECST[k].slope, v:IECST[k].overturn[col] }))
+    .sort((a,b)=>a.s-b.s);
+  if(S<=rows[0].s) return rows[0].v;
+  if(S>=rows[rows.length-1].s) return rows[rows.length-1].v;
+  for(let i=0;i<rows.length-1;i++){
+    const a=rows[i], b=rows[i+1];
+    if(S>=a.s && S<=b.s) return a.v + (b.v-a.v)*(S-a.s)/((b.s-a.s)||1);
+  }
+  return rows[0].v;
+}
+
+/** Table 1 of TEK 11-12A. Returns null where IECS publish no data for the block. */
+function dFoS(blockId, tauDes, V, S, Z, dZ){
+  const key=IECS_KEY[blockId]; if(!key||!IECSB||!IECSB[key]) return null;
+  const tauC=dTauC(blockId,S); if(!tauC) return null;
+  const g=IECSB[key];
+  const l1=g.L1/1000, l2=g.L2/1000, l3=g.L3/1000, l4=g.L4/1000;
+  const Ws=g.wSub*9.81;                       // N
+  // IECS's L2 is half the BLOCK WIDTH, so their basis is flow aligned with the
+  // block; the drag width is 2*l2 accordingly. TEK allows the plan diagonal
+  // instead where alignment is uncertain, which is a harsher reading.
+  const bu=2*l2;
+  const th0=Math.atan(S), th1=Math.atan(1/(Z>0?Z:1e-6));
+  const aTh=Math.sqrt(Math.pow(Math.cos(th1),2)-Math.pow(Math.sin(th0),2));
+  const th=Math.atan(Math.tan(th0)/Math.tan(th1));
+  const n0=tauDes/tauC, r43=l4/l3, r21=l2/l1, root=Math.sqrt(1-aTh*aTh);
+  const beta=Math.atan(Math.cos(th0+th)/(((r43+1)*root)/(n0*r21)+Math.sin(th0+th)));
+  const n1=((r43+Math.sin(th0+th+beta))/(r43+1))*n0;
+  const delta=Math.PI/2-beta-th;
+  const Fd=0.5*dZ*bu*1000*V*V, Fl=Fd;
+  const SF=(r21*aTh)/(root*Math.cos(beta)+n1*r21+(l3*Fd*Math.cos(delta)+l4*Fl)/(l1*Ws));
+  return { SF, tauC, n0, beta:beta*180/Math.PI, delta:delta*180/Math.PI, Fd, Ws };
+}
+
+/** TEK 11-12A: 1.3–1.5 where the hydraulics are well understood. */
+function dSFVerdict(SF){
+  if(SF>=1.5) return {t:'Meets target', c:'#4ade80'};
+  if(SF>=1.3) return {t:'Within the 1.3–1.5 band', c:'#86efac'};
+  if(SF>=1.0) return {t:'Stable but below target', c:'#fbbf24'};
+  return {t:'Below unity — not stable', c:'#f87171'};
+}
+
 function designClear(){
   designReaches=[]; document.getElementById('d-out').innerHTML='';
   document.getElementById('d-msg').textContent='';
@@ -2339,7 +2417,12 @@ function designAddReach(){
   const across=Math.ceil(P/MAT_W), along=Math.ceil(L/MAT_L), mats=across*along;
   const anchors=Math.ceil(mats*anchorsPerMat(spacing));
 
+  // NCMA factor of safety on the selected block, where IECS publish the data.
+  const dZ=(parseFloat(g('d-dz'))||12.7)/1000;
+  const fos = chosen ? dFoS(chosen.bk.id, chosen.f.tau, chosen.f.V, S, z, dZ) : null;
+
   designReaches.push({
+    dZ, fos,
     name:g('d-name')||`Reach ${designReaches.length+1}`,
     ch:`${g('d-ch1')} – ${g('d-ch2')}`, L, b, top:rect?b:top, h, z, S, Q, rect,
     fb, H, P, area, spacing, across, along, mats, anchors, chosen, trial, steep
@@ -2586,7 +2669,7 @@ function designRender(){
 
   if(designReaches.length){
   h+=`<div class="sechdr"><div class="sn">01</div><h2 style="font-size:19px;font-weight:700;color:#fff">Reach Schedule</h2></div>
-  <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section &amp; side slope</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>Margin</th></tr></thead><tbody>`;
+  <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section &amp; side slope</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>Margin</th><th>Factor of safety</th></tr></thead><tbody>`;
   for(const r of designReaches){
     const c=r.chosen;
     h+=`<tr><td class="hi">${esc(r.name)}</td><td>${esc(r.ch)}</td><td>${r.L} m</td>
@@ -2596,7 +2679,9 @@ function designRender(){
       <td>${c?c.f.V.toFixed(2)+' m/s':'—'}</td>
       <td>${c?Math.round(c.f.tau)+' N/m²':'—'}</td>
       <td class="${c?'ok':''}">${c?'Cable Concrete® '+c.bk.name:'<span style="color:#f59e0b">Not carried</span>'}</td>
-      <td>${c?c.sel.margin.toFixed(2)+' ('+c.sel.gov+')':'—'}</td></tr>`;
+      <td>${c?c.sel.margin.toFixed(2)+' ('+c.sel.gov+')':'—'}</td>
+      <td>${r.fos?'<span style="color:'+dSFVerdict(r.fos.SF).c+'">'+r.fos.SF.toFixed(2)+'</span>'
+            :(c?'<span style="color:#9aa9bd">n/a — paving duty</span>':'—')}</td></tr>`;
   }
   h+=`</tbody></table></div>`;
 
@@ -2623,6 +2708,31 @@ function designRender(){
     const c=r.chosen, mats=r.mats, anch=r.anchors;
     h+=`<div class="sechdr"><div class="sn">▣</div><h2 style="font-size:18px;font-weight:700;color:#fff">${esc(r.name)} — ${esc(r.ch)}</h2></div>`;
     h+=`<div style="margin-bottom:14px">${dSection(r)}</div>`;
+    if(r.fos){
+      const v=dSFVerdict(r.fos.SF);
+      h+=`<div class="card" style="border-color:${v.c}40;margin-bottom:12px">
+        <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="font-size:34px;font-weight:900;line-height:1;color:${v.c}">${r.fos.SF.toFixed(2)}</div>
+          <div><div style="font-size:14px;font-weight:700;color:${v.c}">${v.t}</div>
+          <div style="font-size:12.5px;color:#c3cedd">NCMA TEK 11-12A factor of safety against loss of intimate contact</div></div>
+        </div>
+        <div style="font-size:13px;color:#c3cedd;line-height:1.7">
+          Critical shear ${Math.round(r.fos.tauC)} Pa (IECS Table 2, over-turning, no cable interaction) ·
+          stability number η₀ ${r.fos.n0.toFixed(3)} ·
+          protrusion ΔZ ${(r.dZ*1000).toFixed(1)} mm giving F′<sub>D</sub> ${r.fos.Fd.toFixed(0)} N against a
+          submerged block weight of ${r.fos.Ws.toFixed(0)} N.
+          Target 1.3–1.5. Cables, anchors and vegetation are credited at zero by this method.
+        </div></div>`;
+    } else if(c){
+      h+=`<div class="card" style="border-color:rgba(154,169,189,.3);margin-bottom:12px">
+        <div style="font-size:13.5px;color:#c3cedd;line-height:1.7">
+          <strong style="color:#e3eaf4">No factor of safety for ${c.bk.name}.</strong>
+          It is principally a paving material — walkways, paths and access roads on low-flow, gentle-slope
+          duty. The NCMA moment balance analyses a revetment unit overturning under hydraulic load, which is
+          not the governing question for a paving block, and IECS publish no critical shear, moment arms or
+          submerged weight for it. The velocity and shear screen above is the appropriate check.
+        </div></div>`;
+    }
     h+=`<div class="twrap" style="margin-bottom:8px"><table><thead><tr><th>Item</th><th>Description</th><th>Unit</th><th>Quantity</th></tr></thead><tbody>
       <tr><td class="hi">1.01</td><td>Excavation to formation and trim to profile</td><td>m³</td><td>${n2(r.area*0.15)}</td></tr>
       <tr><td class="hi">1.02</td><td>Supply and lay non-woven geotextile, min 6.1 oz/yd², 600 mm laps</td><td>m²</td><td>${n2(r.area*1.10)}</td></tr>
