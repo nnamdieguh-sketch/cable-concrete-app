@@ -48,30 +48,70 @@ const B = {
 // independently: 238 blocks on an 11.90 m2 mat is a 500 cm2 cell, and a
 // 190.5 mm hexagonal top face covers 314 cm2 of it, leaving 37.2% open against
 // the binder's stated "+/- 40% opening". Two separate figures agreeing.
-// CRITICAL SHEAR IS NOT THE SAME AS THE PUBLISHED "sh" VALUE — read this
-// before wiring the NCMA factor of safety to these numbers.
+// ── IECS Table 2 — the authoritative factor-of-safety dataset ───────────────
+// From the Engineering Binder, "as presented in U.S. Department of
+// Transportation Hydraulic Engineering Circular No. 23 (HEC-23)". These are
+// IECS's own moment arms, submerged weights and critical shear stresses, and
+// they supersede anything derived from block dimensions.
 //
-// The sh figures below (182 / 325 / 390 / 625 N/m2) are PERMISSIBLE design
-// shear. They cannot be the critical shear the moment balance needs: 325 N/m2
-// is 6.8 lb/ft2, while St Anthony Falls held full-size CC 35 intact at
-// 38.5 lb/ft2 (1,843 N/m2) without inducing failure — 5.7 times higher.
+// Two things to note before using them.
 //
-// Feeding a permissible value to safetyFactor() as tau_c inflates the
-// stability number eta_0 = tau_des/tau_c by the same factor and collapses the
-// result. On a 9/14 x 1.2 m reach at 2.1% it reads SF 0.67 for CC 35 where
-// eta_0 on a properly critical value would be around 0.09, comparable to the
-// 0.0987 of the TEK worked example.
+// 1. The `sh` values in B above (182/325/390/625 N/m2) are NOT critical shear.
+//    Critical shear for CC 35 is 1,177.9 Pa here, 3.6 times the 325 quoted in
+//    B, and St Anthony Falls held CC 35 intact at 1,843 Pa without inducing
+//    failure. Feeding `sh` to the moment balance as tau_c collapses the
+//    result. `sh` is a permissible design value; the screen uses it correctly.
 //
-// What we do not have is a defensible tau_c per block. SAFL reports "stable
-// at" rather than failure values (38.5 lb/ft2 for CC 35, 34.9 for CC 45 OS,
-// nothing for CC G2 or CC 70), and TEK notes that where a flume cannot fail a
-// system, manufacturers extrapolate. IECS hold the figures: the binder says
-// they are "pre-loaded into I.E.C.S's proprietary computer program for
-// calculating the Factor of Safety".
+// 2. L2 = L4 = 196.9 mm is HALF THE BLOCK WIDTH (393.7/2), not half the plan
+//    diagonal. TEK offers both and recommends the diagonal where flow is not
+//    aligned with the block; IECS's published table takes the width, so
+//    reproducing their numbers means calling safetyFactor with the width.
 //
-// Until those arrive, tauCrit stays null and the factor of safety must not be
-// run for these blocks. The velocity-and-shear screen is unaffected: it is
-// built on the permissible values and is correct with them.
+// L3 corroborates the TEK relation: 97.28 mm against 0.8h = 96.4 mm for
+// CC 35. L1 does not — IECS use 51.56 mm where h/2 would be 60.25 mm, so
+// their L1 is measured to the pivot of the tapered block rather than to
+// mid-height. Their value governs.
+//
+// CC G2 IS ABSENT from Table 2 — it postdates it. No critical shear, moment
+// arms or submerged weight exists for G2, so the factor of safety cannot run
+// for that block. The screen still can.
+const IECS_BLOCK = {
+  // L1-L4 in mm, submerged weight in kg, loading in kg/m2
+  CC20:     { L1: 28.70, L2: 196.9, L3:  53.85, L4: 196.9, wSub:   9.84, load:  102.58, cell: 'closed' },
+  CC35:     { L1: 51.56, L2: 196.9, L3:  97.28, L4: 196.9, wSub:  17.71, load:  184.65, cell: 'closed' },
+  CC45:     { L1: 62.99, L2: 196.9, L3: 118.62, L4: 196.9, wSub:  21.65, load:  225.67, cell: 'closed' },
+  CC70:     { L1: 97.28, L2: 196.9, L3: 183.39, L4: 196.9, wSub:  33.45, load:  348.75, cell: 'closed' },
+  CC90OS:   { L1:103.12, L2: 401.1, L3: 183.39, L4: 401.1, wSub: 159.71, load: 1665.05, cell: 'closed' },
+  CC35open: { L1: 62.99, L2: 196.9, L3: 118.62, L4: 196.9, wSub:  16.41, load:  171.03, cell: 'open' },
+  CC55open: { L1: 97.28, L2: 196.9, L3: 183.39, L4: 196.9, wSub:  25.36, load:  264.34, cell: 'open' },
+};
+
+// Critical shear in Pascals at factor of safety 1.0, by bed slope and failure
+// mode. Column order matches IECS_BLOCK above.
+//
+// The two sliding rows are worth reading side by side: cable interaction
+// roughly doubles sliding resistance — CC 35 goes from 512.8 to 866.6 Pa on a
+// level bed. The NCMA method credits none of it, which is the margin the
+// standard leaves on the table for a cable-tied system.
+const IECS_TAU_C = {
+  order: ['CC20','CC35','CC45','CC70','CC90OS','CC35open','CC55open'],
+  level:      { slope: 0.000, overturn: [1182.6,1177.9,1211.4,1297.6,2461.0,1321.5,1278.4],
+                slideCable: [481.4,866.6,1059.1,1636.8,1953.6,804.4,1243.2],
+                slideNoCable: [288.5,512.8,633.1,989.2,1156.0,476.0,735.6] },
+  '1.5H:1V':  { slope: 0.667, overturn: [823.5,737.4,814.0,742.1,1709.3,794.8,636.8],
+                slideCable: [87.8,158.0,193.1,298.4,356.2,670.3,1036.0],
+                slideNoCable: [51.9,93.5,114.3,176.6,210.8,396.6,613.0] },
+  '2H:1V':    { slope: 0.500, overturn: [957.6,885.8,933.7,900.1,1929.6,972.0,837.9],
+                slideCable: [178.2,320.8,392.0,605.9,723.2,718.2,1110.0],
+                slideNoCable: [105.5,189.8,232.0,358.5,427.9,425.0,656.8] },
+  '3H:1V':    { slope: 0.333, overturn: [1062.9,1015.1,1053.4,1058.2,2149.8,1120.4,1015.1],
+                slideCable: [276.6,498.0,608.6,940.5,1122.5,751.7,1161.8],
+                slideNoCable: [163.7,294.6,360.1,556.5,664.2,444.8,687.5] },
+  '4H:1V':    { slope: 0.250, overturn: [1106.0,1067.7,1110.8,1134.8,2250.4,1182.6,1091.7],
+                slideCable: [329.8,593.7,725.6,1121.3,1338.4,766.1,1184.0],
+                slideNoCable: [195.2,351.3,429.3,663.5,792.0,453.3,700.6] },
+};
+
 const BLOCK_GEOM = {
   CCG2: { tauCrit: null, shape: 'hex',    topMM: 190.5,  botMM: 228.6, acrossFlats: true, blocksPerMat: 238 },
   // 72 per mat across the square range, confirmed by IECS Africa. The figure
@@ -189,5 +229,5 @@ module.exports = function handler(req, res) {
     return res.status(405).json({ error: 'POST only' });
   }
   res.setHeader('Cache-Control', 'no-store');
-  return res.status(200).json({ B, BLOCK_GEOM, MILD, STEEP, MN, SAFL35, SAFL45, ANCHORS, COMPS, PRICING });
+  return res.status(200).json({ B, BLOCK_GEOM, IECS_BLOCK, IECS_TAU_C, MILD, STEEP, MN, SAFL35, SAFL45, ANCHORS, COMPS, PRICING });
 };
