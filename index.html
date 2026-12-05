@@ -509,6 +509,19 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
   <div class="dsplit">
     <div class="dcol-in">
       <div class="card" style="border-color:rgba(96,165,250,.25)">
+        <h3 style="font-size:15.5px;font-weight:700;color:#fff;margin:0 0 12px">Project</h3>
+        <label class="dfield"><span>Project</span><input id="d-proj" placeholder="Gully erosion control, Phase 2" autocomplete="off"></label>
+        <div class="drow">
+          <label class="dfield"><span>Client</span><input id="d-client" autocomplete="off"></label>
+          <label class="dfield"><span>Location</span><input id="d-loc" autocomplete="off"></label>
+        </div>
+        <div class="drow">
+          <label class="dfield"><span>Engineer</span><input id="d-eng" autocomplete="off"></label>
+          <label class="dfield"><span>Firm</span><input id="d-firm" autocomplete="off"></label>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(96,165,250,.25)">
         <h3 style="font-size:15.5px;font-weight:700;color:#fff;margin:0 0 12px">Reach</h3>
         <label class="dfield"><span>Reach name / ID</span><input id="d-name" value="RFG 1-2" autocomplete="off"></label>
         <div class="drow">
@@ -2312,6 +2325,204 @@ function dSelect(blocks,V,tau){
 }
 
 
+
+// ── WORD EXPORT ──────────────────────────────────────────────────────────────
+// A .docx is a ZIP of XML. Written by hand rather than with a library so the
+// app stays dependency-free and keeps working offline: entries are STORED
+// rather than deflated, which needs only CRC32, and the document uses direct
+// run formatting so no styles part is required.
+//
+// Drawings are deliberately not embedded. A detailed engineering design is
+// issued as separate volumes — the Report, the Book of Drawings, the BEME, the
+// Specifications — so this file is the Report volume, and the drawing set
+// prints from the app as the drawing volume, one sheet per page.
+const _crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;
+  for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function _crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=_crcT[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+
+function _zip(files){
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  const u16=n=>[n&255,(n>>8)&255], u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255];
+  for(const [name,text] of files){
+    const nb=enc.encode(name), db=enc.encode(text), crc=_crc32(db);
+    const hdr=[...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),
+               ...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)];
+    parts.push(new Uint8Array(hdr), nb, db);
+    central.push({name:nb,crc,len:db.length,off});
+    off += hdr.length + nb.length + db.length;
+  }
+  const cd=[];
+  for(const c of central) cd.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),
+    ...u16(0),...u16(0),...u16(0),...u16(0),...u32(c.crc),...u32(c.len),...u32(c.len),
+    ...u16(c.name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(c.off)]), c.name);
+  const cdSize=cd.reduce((a,x)=>a+x.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),
+    ...u16(central.length),...u16(central.length),...u32(cdSize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...cd,end],
+    {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+
+const _x=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const _run=(t,o={})=>`<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}`
+  +`<w:sz w:val="${o.sz||22}"/><w:szCs w:val="${o.sz||22}"/></w:rPr>`
+  +`<w:t xml:space="preserve">${_x(t)}</w:t></w:r>`;
+const _p=(t,o={})=>`<w:p><w:pPr><w:spacing w:before="${o.before||0}" w:after="${o.after==null?120:o.after}"/>`
+  +`${o.align?`<w:jc w:val="${o.align}"/>`:''}</w:pPr>`
+  +`${Array.isArray(t)?t.join(''):_run(t,o)}</w:p>`;
+const _h=(t,lvl)=>_p(t,{b:true,sz:lvl===1?30:lvl===2?26:24,before:lvl===1?320:240,after:120});
+function _tbl(widths,head,rows){
+  const W=widths.reduce((a,b)=>a+b,0);
+  const cell=(t,w,b)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>`
+    +`<w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${_run(t,{b,sz:19})}</w:p></w:tc>`;
+  const tr=(cells,b)=>`<w:tr>${cells.map((c,i)=>cell(String(c),widths[i],b)).join('')}</w:tr>`;
+  return `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders>`
+    +['top','left','bottom','right','insideH','insideV'].map(e=>`<w:${e} w:val="single" w:sz="4" w:color="999999"/>`).join('')
+    +`</w:tblBorders></w:tblPr><w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`
+    +tr(head,true)+rows.map(r=>tr(r,false)).join('')+`</w:tbl>`+_p('',{after:120});
+}
+
+
+/** The written sections. Shared by the on-screen report and the Word export. */
+function dNarrative(){
+  const g=id=>(document.getElementById(id)||{}).value||'';
+  const carried=designReaches.filter(r=>r.chosen);
+  const blocks=[...new Set(carried.map(r=>r.chosen.bk.name))].join(', ')||'—';
+  const totL=designReaches.reduce((a,r)=>a+r.L,0);
+  const totA=carried.reduce((a,r)=>a+r.area,0);
+  const n2=v=>v.toLocaleString('en',{maximumFractionDigits:0});
+  return {
+    project:g('d-proj')||'[Project]', client:g('d-client')||'[Client]',
+    location:g('d-loc')||'[Location]', engineer:g('d-eng')||'[Engineer]',
+    firm:g('d-firm')||'[Firm]',
+    date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
+    scope:`This report sets out the hydraulic design of Cable Concrete® articulated concrete block `
+      +`revetment to ${designReaches.length} reach${designReaches.length===1?'':'es'} totalling `
+      +`${n2(totL)} m, comprising ${n2(totA)} m² of lining in ${blocks}. It covers channel sizing, `
+      +`lining selection, stability, installation requirements and measured quantities. It does not `
+      +`cover hydrology, topographic survey, geotechnical investigation, or the structural design of `
+      +`any associated hydraulic structure.`,
+    basis:[
+      'NCMA TEK 11-12A (2011), ACB Revetment Design — Factor of Safety Method',
+      'FHWA HEC-23, Bridge Scour and Stream Instability Countermeasures',
+      'FHWA-RD-89-199, Hydraulic Stability of ACB Revetment Systems During Overtopping Flow',
+      'ASTM D6684, Materials and Manufacture of ACB Revetment Systems',
+      'Cable Concrete® Engineering Binder, including Table 2 block data',
+      'AASHTO freeboard recommendation by design discharge',
+    ],
+    criteria:[
+      ['Flow computation','Manning’s equation, normal depth by iteration'],
+      ['Roughness','Block-specific Manning’s n from the Engineering Binder, solved per candidate block'],
+      ['Boundary shear','Cross-section averaged, τ = γRS, per TEK 11-12A'],
+      ['Freeboard','AASHTO band by discharge'],
+      ['Lining screen','Permissible velocity and critical shear, lower governing'],
+      ['Stability','NCMA TEK 11-12A moment balance; target factor of safety 1.3–1.5'],
+      ['Protrusion','ΔZ as stated per reach; TEK assumes 6–13 mm'],
+    ],
+    install:[
+      'Clear and trim the channel formation; compact the subgrade to uniform bearing and fill all voids.',
+      'Lay non-woven polypropylene geotextile, minimum 6.1 oz/yd², lapped 600 mm and pinned at 1 m centres across bed and both slopes.',
+      'Place mats from the downstream end working upstream, each upstream mat lapping the one below by at least 150 mm; on side slopes start at the toe.',
+      'Orient mats with the cable long axis perpendicular to flow.',
+      'Drive anchors to undisturbed soil, 1.2 m minimum, at 15° into the slope face, to the spacing scheduled.',
+      'Clamp adjoining mats at three points on the long side and one on the short, using 302/304 stainless clamps only, two per point.',
+      'Terminate leading and trailing edges in a 300 × 300 mm anchor trench with mat and geotextile folded in and backfilled.',
+      'Fill block openings with topsoil, seed with locally appropriate grass and mulch at 1–2 t/ha; protect from flow for 30 days.',
+      'Record the handover walk-over against the IECS Africa Site Inspection Checklist.',
+    ],
+  };
+}
+
+/** Builds and downloads the Report volume as a .docx. */
+function downloadDesignDocx(){
+  if(!designReaches.length) return;
+  const N=dNarrative(), carried=designReaches.filter(r=>r.chosen);
+  const n2=v=>v.toLocaleString('en',{maximumFractionDigits:0});
+  let b='';
+  b+=_p('DETAILED DESIGN REPORT',{b:true,sz:20});
+  b+=_p('Cable Concrete® Articulated Block Revetment',{b:true,sz:36,after:200});
+  b+=_tbl([2400,6600],['Item','Detail'],[
+    ['Project',N.project],['Client',N.client],['Location',N.location],
+    ['Prepared by',`${N.engineer}, ${N.firm}`],['Date',N.date],
+    ['Volume','Report — drawings are issued as a separate Book of Drawings'],
+  ]);
+  b+=_h('1  Scope',1)+_p(N.scope);
+  b+=_h('2  Design basis',1)+N.basis.map(x=>_p('•  '+x,{after:60})).join('');
+  b+=_h('3  Design criteria',1)+_tbl([2800,6200],['Parameter','Basis'],N.criteria);
+  b+=_h('4  Hydraulic design',1);
+  b+=_tbl([1300,1500,900,1000,900,900,1300,1200],
+    ['Reach','Chainage','Length','Q (m³/s)','Depth','V (m/s)','Lining','FoS'],
+    designReaches.map(r=>[r.name,r.ch,r.L+' m',r.Q,
+      r.chosen?r.chosen.y.toFixed(2)+' m':'—',
+      r.chosen?r.chosen.f.V.toFixed(2):'—',
+      r.chosen?r.chosen.bk.name:'Not carried',
+      r.fos?r.fos.SF.toFixed(2):(r.chosen?'n/a':'—')]));
+  b+=_h('5  Stability',1);
+  b+=_p('The factor of safety is the NCMA TEK 11-12A moment balance about the block’s downstream '
+    +'edge at incipient failure, where failure is loss of intimate contact with the subgrade. Moment '
+    +'arms, submerged weights and critical shear are IECS’s published Table 2 values. The method '
+    +'credits nothing for inter-block restraint, the cables, mechanical anchors or vegetation, and TEK '
+    +'states it is conservative by 20–50% besides, so the figures below understate the installed system.');
+  for(const r of carried){
+    if(r.fos) b+=_p(`${r.name}: FoS ${r.fos.SF.toFixed(2)} on ${r.chosen.bk.name}, critical shear `
+      +`${Math.round(r.fos.tauC)} Pa, η₀ ${r.fos.n0.toFixed(3)}, ΔZ ${(r.dZ*1000).toFixed(1)} mm.`,{after:60});
+    else b+=_p(`${r.name}: no factor of safety. ${r.chosen.bk.name} is a paving material and IECS `
+      +`publish no stability data for it; the velocity and shear screen is the appropriate check.`,{after:60});
+  }
+  b+=_h('6  Installation',1)+N.install.map((x,i)=>_p(`${i+1}.  ${x}`,{after:60})).join('');
+  b+=_h('7  Measured quantities',1)
+    +_p('Measured to the top of section including freeboard. Rates are not included; the bill is priced '
+       +'by the engineer or quantity surveyor. Excludes earthworks beyond channel formation, temporary '
+       +'works and flow diversion.');
+  const sum=f=>carried.reduce((a,r)=>a+f(r),0);
+  b+=_tbl([900,5400,800,1100,900],['Item','Description','Unit','Quantity','Rate'],[
+    ['A1','Clear and trim channel formation','m²',n2(sum(r=>r.area)),''],
+    ['A2','Excavate to formation and compact subgrade','m³',n2(sum(r=>r.area*0.15)),''],
+    ['B1','Supply and lay non-woven geotextile, 6.1 oz/yd², 600 mm laps','m²',n2(sum(r=>r.area*1.10)),''],
+    ['B2','Supply and install Cable Concrete® mats','m²',n2(sum(r=>r.area)),''],
+    ['B3','— mats delivered, 2.44 × 4.88 m','no.',n2(sum(r=>r.mats)),''],
+    ['C1','Supply and drive anchors to undisturbed soil','no.',n2(sum(r=>r.anchors)),''],
+    ['C2','Stainless steel cable clamps','no.',n2(sum(r=>r.mats*4)),''],
+    ['C3','Edge anchor trench 300 × 300 mm, both banks','m',n2(sum(r=>2*r.L)),''],
+    ['C4','Granular backfill to anchor trench','m³',n2(sum(r=>2*r.L*0.09)),''],
+    ['D1','Topsoil to block openings','m³',n2(sum(r=>r.area*0.20*r.chosen.bk.t)),''],
+    ['D2','Seeding and straw mulch at 1–2 t/ha','m²',n2(sum(r=>r.area)),''],
+  ]);
+  b+=_h('8  Drawings',1)
+    +_p('Issued separately as the Book of Drawings: longitudinal profile, a typical cross-section for '
+       +'each reach, and the four standard details — anchor, edge anchor trench, placement and overlap, '
+       +'and cable clamping. Printed from the design tool, one sheet per page, numbered CC-001 upward '
+       +'with a drawing register.');
+  b+=_h('9  Limitations',1)
+    +_p('This report is preliminary design output for review by the engineer of record. It is not a '
+       +'certified design. Discharge is as supplied and has not been derived; no hydrology, survey or '
+       +'geotechnical investigation forms part of it. Figures are reproduced from the Cable Concrete® '
+       +'Engineering Binder and the standards at section 2.');
+  b+=_p('',{after:400});
+  b+=_tbl([3000,6000],['','' ],[['Prepared by',N.engineer],['Firm',N.firm],
+    ['Signature',''],['Date',N.date]]);
+
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b}
+<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>
+</w:body></w:document>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+  const blob=_zip([['[Content_Types].xml',ct],['_rels/.rels',rels],['word/document.xml',doc]]);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(N.project==='[Project]'?'Cable-Concrete-Design-Report':N.project.replace(/[^\w -]/g,'').trim().replace(/\s+/g,'-'))+'.docx';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); try{document.body.removeChild(a);}catch(e){}},1000);
+}
+
 // ── NCMA FACTOR OF SAFETY (TEK 11-12A Table 1) ───────────────────────────────
 // Moment balance about the block's downstream bottom edge at incipient
 // failure, where failure is loss of intimate contact with the subgrade rather
@@ -2859,7 +3070,8 @@ function designRender(){
       ${designReaches.length} reach${designReaches.length===1?'':'es'} · ${n2(totL)} m · ${n2(tot)} m² of Cable Concrete® lining · ${n2(totMats)} mats · ${n2(totAnch)} anchors
     </div></div>
   <div style="display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 30px">
-    <button class="bp no-print" onclick="window.print()" style="font-size:15.5px">🖨 Print / Save as PDF</button>
+    <button class="bp no-print" onclick="downloadDesignDocx()" style="font-size:15.5px">📄 Download report (.docx)</button>
+    <button class="bs no-print" onclick="window.print()" style="font-size:15px">🖨 Print drawings / Save as PDF</button>
     <button class="bs no-print" onclick="requestDesignPack()" style="font-size:15px">📨 Request full document pack</button>
   </div>`;
   out.innerHTML=h;
