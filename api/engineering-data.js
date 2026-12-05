@@ -16,10 +16,10 @@
 // in December 2026. The binder text is stale on this point, so a future reader
 // checking the app against it will find a discrepancy that is not an error.
 const B = {
-  CCG2: { name: "CC G2", sub: "Permeable Paving & Gentle Slopes", h: "80–88 mm", wt: "25–28 lbs/sf", vel: "4.0 m/s (good)", oa: "40%", ms: "2.44m × 4.88m", ma: 11.9, c: "#4ade80", sh: "182 N/m²", nc: "0.019–0.022", nb: "0.03–0.035", bh: '2.5"', cb: "302/304 SS or polyester braided" },
-  CC35: { name: "CC 35", sub: "Channel Lining & Moderate Slopes", h: '114–127 mm (4.5")', wt: "37–40 lbs/sf", vel: "5.2 m/s (good) / 2.7 (poor)", oa: "20%", ms: "2.44m × 4.88m", ma: 11.9, c: "#60a5fa", sh: "325 N/m²", nc: "0.022–0.027", nb: "0.03–0.035", bh: '4.5"', cb: 'SS 1×19 5/32"/4mm' },
-  CC45: { name: "CC 45", sub: "Steep Slopes & High Velocity", h: '140–152 mm (5.5")', wt: "47–52 lbs/sf", vel: "6.1 m/s (good) / 3.5 (poor)", oa: "20%", ms: "2.44m × 4.88m", ma: 11.9, c: "#f59e0b", sh: "390 N/m²", nc: "0.024–0.029", nb: "0.03–0.035", bh: '5.5"', cb: 'SS 1×19 5/32"/4mm' },
-  CC70: { name: "CC 70", sub: "Shoreline, Coastal & Extreme Flow", h: '216–229 mm (8.5")', wt: "72–78 lbs/sf", vel: "7.6 m/s (good) / 4.0 (poor)", oa: "20%", ms: "2.44m × 4.88m", ma: 11.9, c: "#f87171", sh: "625 N/m²", nc: "0.028–0.033", nb: "0.03–0.035", bh: '8.5"', cb: 'SS 1×19 3/16"/4.8mm' },
+  CCG2: { name: "CC G2", sub: "Permeable Paving & Gentle Slopes", duty: "paving", fosAvailable: false, h: "80–88 mm", wt: "25–28 lbs/sf", vel: "4.0 m/s (good)", oa: "40%", ms: "2.44m × 4.88m", ma: 11.9, c: "#4ade80", sh: "182 N/m²", nc: "0.019–0.022", nb: "0.03–0.035", bh: '2.5"', cb: "302/304 SS or polyester braided" },
+  CC35: { name: "CC 35", duty: "revetment", fosAvailable: true, sub: "Channel Lining & Moderate Slopes", h: '114–127 mm (4.5")', wt: "37–40 lbs/sf", vel: "5.2 m/s (good) / 2.7 (poor)", oa: "20%", ms: "2.44m × 4.88m", ma: 11.9, c: "#60a5fa", sh: "325 N/m²", nc: "0.022–0.027", nb: "0.03–0.035", bh: '4.5"', cb: 'SS 1×19 5/32"/4mm' },
+  CC45: { name: "CC 45", duty: "revetment", fosAvailable: true, sub: "Steep Slopes & High Velocity", h: '140–152 mm (5.5")', wt: "47–52 lbs/sf", vel: "6.1 m/s (good) / 3.5 (poor)", oa: "20%", ms: "2.44m × 4.88m", ma: 11.9, c: "#f59e0b", sh: "390 N/m²", nc: "0.024–0.029", nb: "0.03–0.035", bh: '5.5"', cb: 'SS 1×19 5/32"/4mm' },
+  CC70: { name: "CC 70", duty: "revetment", fosAvailable: true, sub: "Shoreline, Coastal & Extreme Flow", h: '216–229 mm (8.5")', wt: "72–78 lbs/sf", vel: "7.6 m/s (good) / 4.0 (poor)", oa: "20%", ms: "2.44m × 4.88m", ma: 11.9, c: "#f87171", sh: "625 N/m²", nc: "0.028–0.033", nb: "0.03–0.035", bh: '8.5"', cb: 'SS 1×19 3/16"/4.8mm' },
 };
 
 // Individual block geometry, from the Engineering Binder specifications.
@@ -72,9 +72,17 @@ const B = {
 // their L1 is measured to the pivot of the tapered block rather than to
 // mid-height. Their value governs.
 //
-// CC G2 IS ABSENT from Table 2 — it postdates it. No critical shear, moment
-// arms or submerged weight exists for G2, so the factor of safety cannot run
-// for that block. The screen still can.
+// CC G2 IS ABSENT from Table 2, and that is not an omission to chase. G2 is
+// principally a paving material — walkways, pedestrian paths, access roads —
+// used on low-flow and gentle-slope duty where wind and traffic matter as
+// much as water. The NCMA moment balance analyses a revetment unit
+// overturning under hydraulic load, which is not the governing question for a
+// paving block, and IECS Africa confirm the factor of safety may simply never
+// have been calculated for it.
+//
+// So G2 keeps its published permissible velocity and shear and is screened on
+// them, which is the right check for its duty. It does not get a factor of
+// safety, and the tool says why rather than leaving a blank.
 const IECS_BLOCK = {
   // L1-L4 in mm, submerged weight in kg, loading in kg/m2
   CC20:     { L1: 28.70, L2: 196.9, L3:  53.85, L4: 196.9, wSub:   9.84, load:  102.58, cell: 'closed' },
