@@ -10,7 +10,7 @@
 //
 //   node design/validate.mjs
 
-import { flowAt, normalDepth, freeboard, selectBlock } from './engine.mjs';
+import { flowAt, normalDepth, freeboard, selectBlock, safetyFactor } from './engine.mjs';
 
 // Manning's n. The report used 0.012 throughout — the smooth-concrete value.
 // The Engineering Binder gives 0.022–0.027 for CC 35 in channel flow; an
@@ -87,3 +87,38 @@ if (failures) { console.error(`\n${failures} regression(s).`); process.exit(1); 
 console.log('\nAll reaches reproduce. Two findings stand against the report:');
 console.log('  · RFG-3 does not contain Q25 at cable-concrete roughness (0.81 m needed, 0.80 m clear).');
 console.log('  · RFG 1-2 carries almost no margin on CC 35; CC 45 or anchoring is indicated.');
+
+// ── NCMA TEK 11-12A worked example ───────────────────────────────────────────
+// The published design example, reproduced end to end. This is the only hard
+// external check we have on the factor-of-safety implementation: every
+// intermediate quantity is printed in the TEK, so a drift anywhere shows up.
+//
+// One note on the inputs. TEK step 4 gives the submerged unit weight as 38 lb;
+// step 5 then lists "Ws = 35 lb (16 kg)". Only 38 lb reproduces the TEK's own
+// published SF of 2.43 — 35 lb yields 2.31 — so the step 5 figure appears to
+// be an error in the document.
+console.log('\n── NCMA TEK 11-12A worked example ──');
+{
+  const r = safetyFactor({
+    tauDes: 2.96, tauC: 30,        // psf
+    S0: 0.03, Z: 3,
+    h: 5/12, L: 18/12, W: 15/12,   // ft
+    Ws: 38,                        // lb, submerged
+    V: 10.1,                       // ft/s
+    dZ: 0.0417,                    // ft = 13 mm
+    rho: 1.94,                     // slugs/ft3
+    flowAligned: false,            // TEK: "flow is not considered to align"
+  });
+  const exp = { aTh:[0.948,0.001], th:[5.16,0.03], beta:[19.4,0.02],
+                n1:[0.08,0.006], delta:[65.4,0.06], SF:[2.43,0.01] };
+  let bad = 0;
+  for (const [k,[v,tol]] of Object.entries(exp)) {
+    const got = r[k], ok = Math.abs(got - v) <= tol;
+    if (!ok) bad++;
+    console.log(`  ${k.padEnd(6)} ${got.toFixed(3).padStart(8)}  TEK ${String(v).padStart(6)}  ${ok ? 'ok' : 'FAIL'}`);
+  }
+  const arms = Math.abs(r.l1-0.208)<0.001 && Math.abs(r.l2-0.976)<0.001 && Math.abs(r.l3-0.333)<0.001;
+  console.log(`  moment arms l1/l2/l3 ${r.l1.toFixed(3)}/${r.l2.toFixed(3)}/${r.l3.toFixed(3)} ft  ${arms?'ok':'FAIL'}`);
+  if (bad || !arms) { console.error(`\n${bad + (arms?0:1)} regression(s) against TEK 11-12A.`); process.exit(1); }
+  console.log('  Reproduces the published SF of 2.43.');
+}

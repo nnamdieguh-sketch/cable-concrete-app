@@ -52,3 +52,76 @@ export function selectBlock(V, tau){
     return { ...bk, fosV, fosT, fos, gov, lab, ok: fos>=1.0 };
   });
 }
+
+// ── NCMA / FHWA factor of safety ─────────────────────────────────────────────
+// TEK 11-12A (2011), Table 1. Moment balance about the downstream edge of a
+// single unit at incipient failure. Failure is loss of intimate contact with
+// the subgrade, not sliding.
+//
+// The method deliberately credits none of: inter-block restraint, the cables,
+// mechanical anchors, or vegetation. For a cable-tied system every number it
+// produces is therefore an understatement, and TEK says the method is already
+// conservative by 20-50% besides.
+//
+// Moment arms come from the unit's own dimensions — no proprietary constants:
+//   l1 = h/2            half the block height
+//   l2 = l4 = √(L²+W²)/2   half the plan diagonal
+//   l3 = 0.8h
+const DEG = Math.PI/180;
+
+export function safetyFactor(o){
+  const {
+    tauDes, tauC,            // design and critical shear, same units
+    S0, Z,                   // bed slope (m/m) and side slope ratio Z:1
+    h, L, W,                 // block height, plan length, plan width (m)
+    Ws,                      // SUBMERGED block weight (N)
+    V,                       // design velocity (m/s)
+    dZ = 0.0127,             // protrusion above the matrix (m); TEK: 6-13 mm
+    rho = 1000,              // water density (kg/m3)
+    flowAligned = false,     // false -> use the diagonal 2*l2 for drag
+  } = o;
+
+  // TEK: "The equations cannot be solved for θ1 = 0 (division by 0); therefore
+  // a negligible side slope must be entered." A vertical wall is likewise not
+  // a case this method covers.
+  const Zeff = (!isFinite(Z) || Z <= 0) ? 1e-6 : Z;
+
+  const th0 = Math.atan(S0);        // bed slope angle
+  const th1 = Math.atan(1/Zeff);    // side slope angle
+
+  const l1 = h/2;
+  const l2 = Math.sqrt(L*L + W*W)/2;
+  const l4 = l2;
+  const l3 = 0.8*h;
+
+  const aTh = Math.sqrt(Math.cos(th1)**2 - Math.sin(th0)**2);
+  const th  = Math.atan(Math.tan(th0)/Math.tan(th1));
+  const n0  = tauDes/tauC;
+
+  const r43 = l4/l3, r21 = l2/l1, root = Math.sqrt(1 - aTh*aTh);
+  const beta = Math.atan(
+    Math.cos(th0+th) / ( ((r43+1)*root)/(n0*r21) + Math.sin(th0+th) )
+  );
+  const n1 = ((r43 + Math.sin(th0+th+beta))/(r43+1))*n0;
+  const delta = Math.PI/2 - beta - th;
+
+  // Additional drag and lift from a unit standing proud of the matrix. Where
+  // flow is not aligned with the block the diagonal governs, not the width.
+  const bu = flowAligned ? W : 2*l2;
+  const Fd = 0.5*dZ*bu*rho*V*V;     // N; TEK takes F'L equal to F'D
+  const Fl = Fd;
+
+  const num = r21*aTh;
+  const den = root*Math.cos(beta) + n1*r21 + (l3*Fd*Math.cos(delta) + l4*Fl)/(l1*Ws);
+
+  return { SF: num/den, aTh, th:th/DEG, beta:beta/DEG, delta:delta/DEG,
+           n0, n1, l1, l2, l3, l4, Fd, Fl, bu };
+}
+
+/** TEK 11-12A target: 1.3-1.5 where the hydraulics are well understood. */
+export function sfVerdict(SF, target = 1.5){
+  if (SF >= target)       return 'Meets target';
+  if (SF >= 1.3)          return 'Within the 1.3–1.5 band';
+  if (SF >= 1.0)          return 'Stable but below target';
+  return 'Below unity — not stable';
+}
