@@ -31,15 +31,38 @@ Nor have we seen a priced BEME, so quantity item wording and numbering are
 ours rather than theirs. Both need fitting to the client's house format before
 any output is put in front of a reviewer.
 
-**Deliberately not attempted.** Block selection screens on velocity *and*
-shear against published limits. It is **not** the FHWA HEC-23 / NCMA
-moment-balance factor of safety, which needs block plan dimensions, moment
-arms and lift/drag coefficients that are not in our data. Where a project
-requires that method, this engine sizes the channel and narrows the block; it
-does not replace the stability calculation.
+**Implemented and validated.** `safetyFactor()` is the NCMA TEK 11-12A (2011)
+Table 1 moment balance — the method the manufacturer's own quote tool runs. It
+reproduces the TEK's published worked example end to end, including every
+intermediate quantity (a<sub>θ</sub>, θ, β, η₁, δ) and the final **SF = 2.43**.
+
+The moment arms are not proprietary; they come from the unit's own dimensions:
+`l1 = h/2`, `l2 = l4 = √(L²+W²)/2`, `l3 = 0.8h`.
+
+Two cautions carried from the TEK. The equations divide by zero at θ₁ = 0, so a
+vertical-sided section needs a negligible side slope substituted — the code
+does this rather than return NaN. And TEK step 5 lists `Ws = 35 lb` where step 4
+gives the submerged weight as 38 lb; only 38 reproduces the TEK's own answer, so
+the step 5 figure appears to be an error in the document.
+
+**Blocked on data.** The factor of safety needs the *individual block* plan
+dimensions — length × width per block type. We hold thickness, mass per m²,
+critical shear and mat size, but not the single-unit footprint, so `l2` cannot
+be formed for CC G2 / CC 35 / CC 45 / CC 70. Until IECS supplies those, the app
+runs the velocity-and-shear screen only.
+
+**Still screening, not replacing.** Even with the full method, the screen earns
+its place: it needs nothing but published permissible values, so it narrows four
+blocks to a candidate before the heavier calculation runs, and it disagrees
+loudly if the two ever diverge.
 
 **No hydrology.** Discharge is an input. The Rational Method step needs the
 Nigerian Highway Manual Vol IV IDF procedure, which we do not hold.
+
+**Shear uses γRS, not γyS.** TEK specifies cross-section averaged bed shear on
+the hydraulic radius, and published critical shear values are calibrated against
+it. Depth-based shear overstates the load — by 33% on the TEK example — which
+is conservative but is not the method.
 
 ## Two findings against the Bauchi design
 
