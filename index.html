@@ -3141,6 +3141,113 @@ function dProfile(rows){
  * Binder, not computed from the reach — the same four sheets accompany every
  * job, which is exactly why they are worth drawing once and reusing.
  */
+/**
+ * Mat layout in plan — the view that identifies the product.
+ *
+ * A cross-section through any articulated concrete block reads as a row of
+ * trapezoids. What makes Cable Concrete recognisable is the plan: a square
+ * grid of chamfered units, a diamond opening wherever four chamfers meet,
+ * cables cast in BOTH directions through the units, and cable loops on all
+ * four sides for mat-to-mat connection. All of that is drawn here, to the
+ * binder's own figures — 6 units across the 2.44 m width and 12 along the
+ * 4.88 m length at 406.67 mm centres, 393.70 mm on the base and 292.10 mm
+ * across the top face.
+ */
+function dMatPlan(blockName, blockId, spacing){
+  const F='font-family="Arial,Helvetica,sans-serif"';
+  const TY=2.37, pt=n=>(n*TY).toFixed(1);
+  const gm=(typeof GEOM!=='undefined'&&GEOM&&GEOM[blockId])||null;
+  const p=dBlockPitch(blockId);
+  const bW=(gm&&gm.botMM?gm.botMM:393.70)/1000, tW=(gm&&gm.topMM?gm.topMM:292.10)/1000;
+  const nA=Math.max(1,Math.round(MAT_L/p)), nX=Math.max(1,Math.round(MAT_W/p));
+  const TB=46, W=1180, PAD={l:132,r:132,t:150,b:268+TB};
+  const s=(W-PAD.l-PAD.r)/MAT_L;
+  const MH=MAT_W*s, Hpx=PAD.t+MH+PAD.b;
+  const X=m=>PAD.l+m*s, Y=m=>PAD.t+m*s;
+  const o=[`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hpx}" width="100%" style="background:#fff;border-radius:8px">`];
+  o.push(`<defs><marker id="par" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#000"/></marker>
+  <marker id="pal" markerWidth="9" markerHeight="9" refX="0" refY="3" orient="auto"><path d="M8,0 L0,3 L8,6 Z" fill="#000"/></marker></defs>`);
+
+  // Subgrade showing through the open joints, so the diamonds read as voids.
+  o.push(`<rect x="${X(0)}" y="${Y(0)}" width="${MAT_L*s}" height="${MH}" fill="#6f6a60"/>`);
+
+  // The units. Outer square is the footprint on the subgrade, inner square the
+  // top face; the ring between them is the chamfer, and the diamond where four
+  // chamfers meet is the opening.
+  for(let i=0;i<nA;i++) for(let j=0;j<nX;j++){
+    const cx=X((i+0.5)*p), cy=Y((j+0.5)*p);
+    const hb=bW/2*s, ht=tW/2*s;
+    o.push(`<rect x="${(cx-hb).toFixed(1)}" y="${(cy-hb).toFixed(1)}" width="${(hb*2).toFixed(1)}" height="${(hb*2).toFixed(1)}" fill="#b0aa9e" stroke="#2f2c27" stroke-width="0.6"/>`);
+    o.push(`<rect x="${(cx-ht).toFixed(1)}" y="${(cy-ht).toFixed(1)}" width="${(ht*2).toFixed(1)}" height="${(ht*2).toFixed(1)}" fill="#f1efea" stroke="#2f2c27" stroke-width="1"/>`);
+    for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]])
+      o.push(`<line x1="${(cx+sx*ht).toFixed(1)}" y1="${(cy+sy*ht).toFixed(1)}" x2="${(cx+sx*hb).toFixed(1)}" y2="${(cy+sy*hb).toFixed(1)}" stroke="#2f2c27" stroke-width="0.5"/>`);
+  }
+
+  // Cables, cast in both directions, with a loop at every exit.
+  const OV=0.22, LP=5.5;
+  const cable=(x1,y1,x2,y2)=>o.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#97231f" stroke-width="1.2" stroke-dasharray="8 6"/>`);
+  const loop=(cx,cy)=>o.push(`<circle cx="${cx}" cy="${cy}" r="${LP}" fill="none" stroke="#97231f" stroke-width="1.6"/>`);
+  for(let j=0;j<nX;j++){
+    const cy=Y((j+0.5)*p);
+    cable(X(-OV),cy,X(MAT_L+OV),cy);
+    loop(X(-OV)-LP,cy); loop(X(MAT_L+OV)+LP,cy);
+  }
+  for(let i=0;i<nA;i++){
+    const cx=X((i+0.5)*p);
+    cable(cx,Y(-OV),cx,Y(MAT_W+OV));
+    loop(cx,Y(-OV)-LP); loop(cx,Y(MAT_W+OV)+LP);
+  }
+
+  // Anchors on the scheduled grid, half a bay in from the mat edges — the same
+  // rule the schedule counts by, so the drawing and the bill agree.
+  const sp=isFinite(spacing)&&spacing>0?spacing:MAT_W;
+  let nAnch=0;
+  for(let x=sp/2;x<MAT_L-1e-6;x+=sp) for(let y2=sp/2;y2<MAT_W-1e-6;y2+=sp){
+    nAnch++;
+    o.push(`<circle cx="${X(x).toFixed(1)}" cy="${Y(y2).toFixed(1)}" r="7" fill="#97231f"/>`);
+    o.push(`<circle cx="${X(x).toFixed(1)}" cy="${Y(y2).toFixed(1)}" r="12" fill="none" stroke="#97231f" stroke-width="1.3"/>`);
+  }
+
+  o.push(`<rect x="${X(0)}" y="${Y(0)}" width="${MAT_L*s}" height="${MH}" fill="none" stroke="#111" stroke-width="2"/>`);
+
+  // Dimensions and notes.
+  const dimH=(x1,x2,yy,txt)=>o.push(`<line x1="${X(x1)}" y1="${yy}" x2="${X(x2)}" y2="${yy}" stroke="#000" stroke-width="1.5" marker-start="url(#pal)" marker-end="url(#par)"/>`
+    +`<text x="${(X(x1)+X(x2))/2}" y="${yy-9}" ${F} font-size="${pt(9)}" font-weight="600" text-anchor="middle">${txt}</text>`);
+  dimH(0,p,Y(MAT_W)+42,`${(p*1000).toFixed(0)} c/c`);
+  dimH(0,MAT_L,Y(MAT_W)+96,`${MAT_L.toFixed(2)} m mat length — ${nA} units`);
+  o.push(`<line x1="${X(-0.42)}" y1="${Y(0)}" x2="${X(-0.42)}" y2="${Y(MAT_W)}" stroke="#000" stroke-width="1.5" marker-start="url(#pal)" marker-end="url(#par)"/>`
+    +`<text x="${X(-0.42)-10}" y="${Y(MAT_W/2)}" ${F} font-size="${pt(9)}" font-weight="600" text-anchor="middle" transform="rotate(-90 ${X(-0.42)-10} ${Y(MAT_W/2)})">${MAT_W.toFixed(2)} m — ${nX} units</text>`);
+
+  const fy=Y(-OV)-58;
+  o.push(`<line x1="${X(MAT_L*0.34)}" y1="${fy}" x2="${X(MAT_L*0.66)}" y2="${fy}" stroke="#2f7da8" stroke-width="2.4" marker-end="url(#par)"/>`);
+  o.push(`<text x="${X(MAT_L*0.5)}" y="${fy-10}" ${F} font-size="${pt(9)}" font-weight="700" fill="#2f7da8" text-anchor="middle">FLOW</text>`);
+
+  const kx=X(0), ky=Y(MAT_W)+148, kr=(i,col,txt,dash)=>{
+    const yy=ky+i*24;
+    if(col==='blk'){
+      o.push(`<rect x="${kx}" y="${yy-13}" width="26" height="16" fill="#cfcbc1" stroke="#2f2c27" stroke-width="0.7"/>`);
+      o.push(`<rect x="${kx+5}" y="${yy-10}" width="16" height="10" fill="#eae7e0" stroke="#2f2c27" stroke-width="0.9"/>`);
+    } else if(col==='anc'){
+      o.push(`<circle cx="${kx+13}" cy="${yy-5}" r="6" fill="#97231f"/><circle cx="${kx+13}" cy="${yy-5}" r="10" fill="none" stroke="#97231f" stroke-width="1.2"/>`);
+    } else {
+      o.push(`<line x1="${kx}" y1="${yy-5}" x2="${kx+26}" y2="${yy-5}" stroke="${col}" stroke-width="1.6"${dash?` stroke-dasharray="${dash}"`:''}/>`);
+    }
+    o.push(`<text x="${kx+38}" y="${yy}" ${F} font-size="${pt(8.5)}">${txt}</text>`);
+  };
+  kr(0,'blk',`${blockName} unit — ${(bW*1000).toFixed(2)} mm on the subgrade, ${(tW*1000).toFixed(2)} mm across the top face, chamfered between`);
+  kr(1,'#97231f',`Cable cast in both directions; loops on all four sides for mat-to-mat connection`,'8 6');
+  kr(2,'anc',`Anchor at ${sp.toFixed(2)} m centres both ways — ${nAnch} per mat on this grid`);
+  o.push(`<text x="${kx+38}" y="${ky+3*24}" ${F} font-size="${pt(8.5)}" fill="#5a574f">The opening where four chamfers meet is the vegetation cell.</text>`);
+  o.push(`<text x="${kx+38}" y="${ky+4*24}" ${F} font-size="${pt(8.5)}" fill="#5a574f">Mats are clamped side by side into one continuous unit; the anchor grid follows the mat.</text>`);
+
+  const by=Hpx-TB-6;
+  o.push(`<rect x="10" y="${by}" width="${W-20}" height="${TB}" fill="none" stroke="#000" stroke-width="1.4"/>`);
+  o.push(`<text x="24" y="${by+20}" ${F} font-size="${pt(10)}" font-weight="700">CABLE CONCRETE® ${blockName.toUpperCase()} MAT — PLAN</text>`);
+  o.push(`<text x="24" y="${by+36}" ${F} font-size="${pt(8)}" fill="#5a574f">${nA*nX} units per 2.44 × 4.88 m mat at ${(p*1000).toFixed(2)} mm centres. Dimensions in millimetres unless shown. Not to scale.</text>`);
+  o.push(`</svg>`);
+  return o.join('');
+}
+
 function dDetails(blockName, spacing, blockId, thickMM){
   const F='font-family="Arial,Helvetica,sans-serif"';
   // Own arrow markers: these details can render before any cross-section
@@ -3480,6 +3587,14 @@ function designRender(){
         installation and are not reach-specific. Not to scale.
       </p>
       `;
+    // The plan goes first and gets a full page. A section through any
+    // articulated block is a row of trapezoids; the plan — chamfered units on
+    // a square grid, a diamond opening at every corner, cable both ways and
+    // loops on all four sides — is what identifies the product on a drawing.
+    const hb=heaviest?heaviest.chosen.bk:null;
+    h+=sheet(`Cable Concrete® ${hb?hb.name:''} mat — plan`.replace('  ',' '),
+             `${isFinite(sp)?sp.toFixed(2):'2.44'} m anchor grid · not to scale`,
+             dMatPlan(hb?hb.name:'Cable Concrete®', hb?hb.id:'CC35', isFinite(sp)?sp:2.44));
     const dtitles=['Typical block and mat section','Anchor detail','Edge anchor trench','Placement and overlap','Cable clamping'];
     h+=dDetails(heaviest?heaviest.chosen.bk.name:'Cable Concrete®', isFinite(sp)?sp:2.44,
                 heaviest?heaviest.chosen.bk.id:'CC35',
