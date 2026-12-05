@@ -39,15 +39,23 @@ const B = {
 // changed with it is unconfirmed — worth checking with IECS before the factor
 // of safety is relied on for CC G2.
 //
-// NOTE the hexagon. The binder does not say whether 228.6 mm is across flats or
-// across corners, and the two give different moment arms (131.9 mm against
-// 114.3 mm). Treated as across flats, which is the smaller arm and so the
-// conservative reading, and flagged here for IECS to confirm.
+// The hexagon's 228.6 mm is ACROSS FLATS, confirmed by IECS Africa, December
+// 2026. The distinction matters: across corners it would give a 114.3 mm
+// moment arm instead of 131.9 mm, about 15% on the CC G2 factor of safety.
+//
+// blocksPerMat gives the block weight, which the moment balance needs and the
+// binder publishes only per square metre. For CC G2 the count is corroborated
+// independently: 238 blocks on an 11.90 m2 mat is a 500 cm2 cell, and a
+// 190.5 mm hexagonal top face covers 314 cm2 of it, leaving 37.2% open against
+// the binder's stated "+/- 40% opening". Two separate figures agreeing.
 const BLOCK_GEOM = {
-  CCG2: { shape: 'hex',    topMM: 190.5,  botMM: 228.6,  acrossFlats: true },
-  CC35: { shape: 'square', topMM: 292.10, botMM: 393.70 },
-  CC45: { shape: 'square', topMM: 292.10, botMM: 393.70 },
-  CC70: { shape: 'square', topMM: 292.10, botMM: 393.70 },
+  CCG2: { shape: 'hex',    topMM: 190.5,  botMM: 228.6, acrossFlats: true, blocksPerMat: 238 },
+  // blocksPerMat for the square range is not yet confirmed by IECS. Without
+  // it there is no per-block weight, so the factor of safety cannot run for
+  // these three; the velocity-and-shear screen still can.
+  CC35: { shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: null },
+  CC45: { shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: null },
+  CC70: { shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: null },
 };
 
 const MILD = [

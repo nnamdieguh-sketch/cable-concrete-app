@@ -16,7 +16,13 @@ const perim = (b,y,z) => b + 2*y*Math.sqrt(1+z*z);
 export function flowAt(b, y, z, S, n){
   const A = area(b,y,z), P = perim(b,y,z), R = A/P;
   const V = (1/n) * Math.pow(R, 2/3) * Math.sqrt(S);
-  return { A, P, R, V, Q: V*A, tauBed: GAMMA*y*S, tauAvg: GAMMA*R*S, tauSide: 0.75*GAMMA*y*S };
+  // tau is the cross-section averaged bed shear, gamma*R*S — TEK 11-12A and
+  // the critical shear values from flume testing are both on this basis.
+  // tauMax (gamma*y*S) is the depth-based maximum, reported for reference
+  // only: comparing it against a critical shear derived from gamma*R*S
+  // overstates the load, by a third on the TEK worked example.
+  return { A, P, R, V, Q: V*A,
+           tau: GAMMA*R*S, tauMax: GAMMA*y*S, tauSide: 0.75*GAMMA*R*S };
 }
 
 /** Normal depth for a target Q — bisection, converges to 1e-6 m. */
@@ -37,19 +43,27 @@ export function freeboard(Q){
   return 1.2;
 }
 
-/** Dual-criterion check: velocity AND shear, both against the binder. */
+/**
+ * Screening check: velocity AND shear against the binder's published limits.
+ *
+ * What this returns is a UTILISATION MARGIN — permissible divided by design —
+ * not the NCMA factor of safety. The two are different quantities and must not
+ * be read against the same thresholds: safetyFactor() is the moment balance an
+ * engineer signs, with a 1.3-1.5 target; this is the fast pass that narrows
+ * four blocks to one before it runs.
+ */
 export function selectBlock(V, tau){
   return BLOCKS.map(bk => {
-    const fosV = bk.vGood / V;
-    const fosT = bk.tauC / tau;
-    const fos  = Math.min(fosV, fosT);
-    const gov  = fosT < fosV ? 'shear' : 'velocity';
+    const marginV = bk.vGood / V;
+    const marginT = bk.tauC / tau;
+    const margin  = Math.min(marginV, marginT);
+    const gov     = marginT < marginV ? 'shear' : 'velocity';
     let lab;
-    if (fos >= 1.5) lab='Ample';
-    else if (fos >= 1.2) lab='Good margin';
-    else if (fos >= 1.0) lab='Within permissible';
-    else lab='EXCEEDED — anchoring / heavier block';
-    return { ...bk, fosV, fosT, fos, gov, lab, ok: fos>=1.0 };
+    if (margin >= 1.5) lab='Ample';
+    else if (margin >= 1.2) lab='Good margin';
+    else if (margin >= 1.0) lab='At the published limit';
+    else lab='EXCEEDED — heavier block or engineered design';
+    return { ...bk, marginV, marginT, margin, gov, lab, ok: margin>=1.0 };
   });
 }
 

@@ -1503,7 +1503,7 @@ function buildResults(){
       </div>
       <div style="text-align:right">
         <div style="font-size:36px;font-weight:900;line-height:1;color:${recFos.col}">${recFos.fos.toFixed(2)}</div>
-        <div style="font-size:11px;font-weight:700;color:${recFos.col};text-transform:uppercase;letter-spacing:.05em">FoS · ${recFos.lab}</div>
+        <div style="font-size:11px;font-weight:700;color:${recFos.col};text-transform:uppercase;letter-spacing:.05em">Hydraulic margin · ${recFos.lab}</div>
       </div>
     </div>
     ${recFos.fos<1.0?`<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#fcd34d;line-height:1.6">⚠ ${fosAdvice}</div>`:''}
@@ -1511,12 +1511,12 @@ function buildResults(){
       ${fd.rows.map(r=>`<div>
         <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:3px">
           <span style="color:${r.id===w?'#fff':'#b9c4d4'};font-weight:${r.id===w?700:400}">${r.name}${r.id===w?' · recommended':''} <span style="color:#9aa9bd">· ${r.pv.toFixed(1)} m/s permissible</span></span>
-          <span style="font-family:monospace;color:${r.col};font-weight:700;white-space:nowrap">FoS ${r.fos.toFixed(2)}</span>
+          <span style="font-family:monospace;color:${r.col};font-weight:700;white-space:nowrap">${r.fos.toFixed(2)}×</span>
         </div>
         <div class="sbar"><div class="sfill" style="width:${Math.max(4,Math.min(100,Math.round(r.fos/2*100)))}%;background:${r.col}"></div></div>
       </div>`).join('')}
     </div>
-    <p style="font-size:11px;color:#9aa9bd;margin-top:12px;line-height:1.6">FoS = permissible velocity ÷ design velocity. Permissible velocities are good-placement, unanchored values from the Cable Concrete® Engineering Binder. Design velocity uses your typed value when entered on Q3, otherwise the conservative upper bound of the selected band. The recommendation already accounts for this check. Preliminary screening — confirm final design with IECS Africa.</p>
+    <p style="font-size:11px;color:#9aa9bd;margin-top:12px;line-height:1.6">Hydraulic margin = permissible velocity ÷ design velocity — how much of the published limit this design uses. It is <em>not</em> the NCMA TEK 11-12A factor of safety, which is a moment balance about the block’s downstream edge with a target of 1.3–1.5. Permissible velocities are good-placement, unanchored values from the Cable Concrete® Engineering Binder. Design velocity uses your typed value when entered on Q3, otherwise the conservative upper bound of the selected band. The recommendation already accounts for this check. Preliminary screening — confirm final design with IECS Africa.</p>
   </div>`:'';
   const isPri=eng&&SSA.includes(eng.country);
   document.getElementById('pg-results').innerHTML=`
@@ -1567,8 +1567,8 @@ function buildResults(){
       <span style="font-size:16px;color:#f59e0b;line-height:1.3;flex-shrink:0" aria-hidden="true">⚠</span>
       <div style="font-size:12px;color:#e2e8f0;line-height:1.7">
         <strong style="color:#f59e0b;display:block;margin-bottom:4px;font-size:13px">Two factors of safety govern this recommendation</strong>
-        <strong style="color:#fff">(1) Hydraulic FoS</strong> — quantified in <strong style="color:#fff">Section 02</strong> below: permissible velocity ÷ design velocity, computed against the Cable Concrete® Engineering Binder.<br><br>
-        <strong style="color:#fff">(2) Product compliance FoS</strong> — set out in <strong style="color:#fff">Section 09</strong> below against the ACB Hydraulic Stability Standard. A high hydraulic FoS computed against a non-compliant or partially-tested ACB product is <em>not</em> safe. Both factors must be satisfied independently before any ACB system — including a substitute proposed in lieu of Cable Concrete® — is approved for use on this project.
+        <strong style="color:#fff">(1) Hydraulic margin</strong> — quantified in <strong style="color:#fff">Section 02</strong> below: permissible velocity ÷ design velocity, computed against the Cable Concrete® Engineering Binder. For the full NCMA TEK 11-12A factor of safety, use the Channel Design &amp; Document Builder.<br><br>
+        <strong style="color:#fff">(2) Product compliance</strong> — set out in <strong style="color:#fff">Section 09</strong> below against the ACB Hydraulic Stability Standard. A high hydraulic margin computed against a non-compliant or partially-tested ACB product is <em>not</em> safe. Both factors must be satisfied independently before any ACB system — including a substitute proposed in lieu of Cable Concrete® — is approved for use on this project.
       </div>
     </div>
   </div>
@@ -2243,7 +2243,11 @@ const _dPerim = (b,y,z) => b + 2*y*Math.sqrt(1+z*z);
 function dFlowAt(b,y,z,S,n){
   const A=_dArea(b,y,z), P=_dPerim(b,y,z), R=A/P;
   const V=(1/n)*Math.pow(R,2/3)*Math.sqrt(S);
-  return {A,P,R,V,Q:V*A,tau:GAMMA_W*y*S};
+  // Cross-section averaged bed shear, gamma*R*S. NCMA TEK 11-12A specifies
+  // this basis, and the binder's critical shear values come from flume tests
+  // measured the same way. Depth-based shear would overstate the load — by a
+  // third on the TEK worked example — against limits never derived that way.
+  return {A,P,R,V,Q:V*A,tau:GAMMA_W*R*S,tauMax:GAMMA_W*y*S};
 }
 function dNormalDepth(b,z,S,n,Q){
   let lo=1e-6,hi=30;
@@ -2269,12 +2273,21 @@ function dBlocks(steep){
   }));
 }
 
-/** Dual criterion: velocity and shear both checked, the lower governs. */
+/**
+ * Screening check: velocity and shear both against the binder's published
+ * limits, the lower governing.
+ *
+ * This returns a UTILISATION MARGIN — permissible divided by design — not the
+ * NCMA factor of safety. They are different quantities: the NCMA number is a
+ * moment balance about the block's downstream edge carrying a 1.3-1.5 target,
+ * whereas this says how much of the published limit the design uses. Reading
+ * one against the other's thresholds would be a real error.
+ */
 function dSelect(blocks,V,tau){
   return blocks.map(bk=>{
-    const fosV=bk.vPerm/V, fosT=bk.tauC/tau, fos=Math.min(fosV,fosT);
-    return {...bk, fosV, fosT, fos, gov: fosT<fosV?'shear':'velocity', ok: fos>=1.0,
-      lab: fos>=1.5?'Ample':fos>=1.2?'Good margin':fos>=1.0?'Within permissible':'Exceeded'};
+    const marginV=bk.vPerm/V, marginT=bk.tauC/tau, margin=Math.min(marginV,marginT);
+    return {...bk, marginV, marginT, margin, gov: marginT<marginV?'shear':'velocity', ok: margin>=1.0,
+      lab: margin>=1.5?'Ample':margin>=1.2?'Good margin':margin>=1.0?'At the published limit':'Exceeded'};
   });
 }
 
@@ -2331,7 +2344,7 @@ function designAddReach(){
     ch:`${g('d-ch1')} – ${g('d-ch2')}`, L, b, top:rect?b:top, h, z, S, Q, rect,
     fb, H, P, area, spacing, across, along, mats, anchors, chosen, trial, steep
   });
-  say(chosen ? `Added — ${chosen.bk.name} at FoS ${chosen.sel.fos.toFixed(2)}.` : 'Added — no standard block carries this reach; see the note.', chosen?'#86efac':'#fbbf24');
+  say(chosen ? `Added — ${chosen.bk.name} at FoS ${chosen.sel.margin.toFixed(2)}.` : 'Added — no standard block carries this reach; see the note.', chosen?'#86efac':'#fbbf24');
   designRender();
 }
 
@@ -2379,7 +2392,7 @@ function dSection(r){
   o.push(`<rect x="${W-392}" y="${Hpx-84}" width="376" height="70" fill="none" stroke="#000" stroke-width="1.2"/>`);
   o.push(`<text x="${W-381}" y="${Hpx-64}" ${F} font-size="12" font-weight="700">TYPICAL CROSS-SECTION — ${r.name}</text>`);
   o.push(`<text x="${W-381}" y="${Hpx-48}" ${F} font-size="10.5">Chainage ${r.ch} · ${r.rect?'Rectangular':'Trapezoidal'} · Cable Concrete® ${r.chosen.bk.name}</text>`);
-  o.push(`<text x="${W-381}" y="${Hpx-33}" ${F} font-size="10.5">Q ${r.Q} m³/s · V ${r.chosen.f.V.toFixed(2)} m/s · S ${(r.S*100).toFixed(2)}% · FoS ${r.chosen.sel.fos.toFixed(2)}</text>`);
+  o.push(`<text x="${W-381}" y="${Hpx-33}" ${F} font-size="10.5">Q ${r.Q} m³/s · V ${r.chosen.f.V.toFixed(2)} m/s · S ${(r.S*100).toFixed(2)}% · FoS ${r.chosen.sel.margin.toFixed(2)}</text>`);
   o.push(`<text x="${W-381}" y="${Hpx-19}" ${F} font-size="10" fill="#5a574f">Lining thickness exaggerated. Dimensions in metres.</text>`);
   o.push(`</svg>`);
   return o.join('');
@@ -2573,7 +2586,7 @@ function designRender(){
 
   if(designReaches.length){
   h+=`<div class="sechdr"><div class="sn">01</div><h2 style="font-size:19px;font-weight:700;color:#fff">Reach Schedule</h2></div>
-  <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section &amp; side slope</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>FoS</th></tr></thead><tbody>`;
+  <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section &amp; side slope</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>Margin</th></tr></thead><tbody>`;
   for(const r of designReaches){
     const c=r.chosen;
     h+=`<tr><td class="hi">${esc(r.name)}</td><td>${esc(r.ch)}</td><td>${r.L} m</td>
@@ -2583,7 +2596,7 @@ function designRender(){
       <td>${c?c.f.V.toFixed(2)+' m/s':'—'}</td>
       <td>${c?Math.round(c.f.tau)+' N/m²':'—'}</td>
       <td class="${c?'ok':''}">${c?'Cable Concrete® '+c.bk.name:'<span style="color:#f59e0b">Not carried</span>'}</td>
-      <td>${c?c.sel.fos.toFixed(2)+' ('+c.sel.gov+')':'—'}</td></tr>`;
+      <td>${c?c.sel.margin.toFixed(2)+' ('+c.sel.gov+')':'—'}</td></tr>`;
   }
   h+=`</tbody></table></div>`;
 
@@ -2658,7 +2671,7 @@ function designRender(){
 
 /** Hands the reach schedule to IECS Africa for the full issued document. */
 function requestDesignPack(){
-  const lines=designReaches.map(r=>`${r.name} | ${r.ch} | ${r.L} m | Q ${r.Q} m3/s | S ${(r.S*100).toFixed(2)}% | ${r.rect?'rect':'trap'} ${r.b}/${r.top} x ${r.h} m | ${r.chosen?r.chosen.bk.name+' FoS '+r.chosen.sel.fos.toFixed(2):'not carried'}`);
+  const lines=designReaches.map(r=>`${r.name} | ${r.ch} | ${r.L} m | Q ${r.Q} m3/s | S ${(r.S*100).toFixed(2)}% | ${r.rect?'rect':'trap'} ${r.b}/${r.top} x ${r.h} m | ${r.chosen?r.chosen.bk.name+' FoS '+r.chosen.sel.margin.toFixed(2):'not carried'}`);
   _openMailto('mailto:contact@iecsafrica.com?subject='+encodeURIComponent('Cable Concrete design document pack request')
     +'&body='+encodeURIComponent('Please issue the full design document pack for the following reaches:\n\n'+lines.join('\n')
     +'\n\nRequired: drawings, specification, quantity bill and supporting evidence.\n\nName:\nCompany:\nProject:\nPhone:\n'));
