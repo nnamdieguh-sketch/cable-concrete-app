@@ -513,6 +513,16 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
         </div>
         <div id="d-msg" role="status" aria-live="polite" style="font-size:12px;color:#fbbf24;margin-top:9px;min-height:16px;line-height:1.5"></div>
       </div>
+
+      <div class="card" style="border-color:rgba(96,165,250,.25)">
+        <h3 style="font-size:14px;font-weight:700;color:#fff;margin:0 0 6px">Longitudinal levels <span style="font-weight:400;color:#9aa9bd;font-size:11.5px">— optional</span></h3>
+        <p style="font-size:11.5px;color:#9aa9bd;line-height:1.6;margin:0 0 9px">
+          Paste from your survey: one row per station, <strong style="color:#cbd5e1">chainage, ground level, invert level</strong>.
+          Chainage as <code style="color:#86efac">0+240</code> or <code style="color:#86efac">240</code>. Comma, tab or space separated.
+        </p>
+        <textarea id="d-levels" rows="6" spellcheck="false" style="width:100%;background:#0a0e14;border:1px solid #1e3a5f;border-radius:7px;padding:9px 11px;color:#e2e8f0;font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.55;resize:vertical" placeholder="0+000, 612.40, 610.90&#10;0+050, 611.85, 610.38&#10;0+100, 611.10, 609.85&#10;0+150, 610.55, 609.33&#10;0+200, 609.90, 608.80"></textarea>
+        <button class="bs" onclick="designRender()" style="margin-top:9px;font-size:13px;width:100%">Draw longitudinal profile</button>
+      </div>
     </div>
 
     <div class="dcol-out">
@@ -2336,13 +2346,193 @@ function dSection(r){
   return o.join('');
 }
 
+/** "0+240" or "240" -> metres. */
+function dChain(s){
+  s=String(s).trim();
+  const m=s.match(/^(-?\d+)\s*\+\s*(\d+(?:\.\d+)?)$/);
+  return m ? parseFloat(m[1])*1000+parseFloat(m[2]) : parseFloat(s);
+}
+function dChainFmt(m){
+  const km=Math.floor(m/1000);
+  return km+'+'+(m-km*1000).toFixed(0).padStart(3,'0');
+}
+
+/** Parse the pasted levels table. Tolerates commas, tabs, spaces and junk rows. */
+function dParseLevels(txt){
+  const rows=[];
+  for(const line of String(txt||'').split(/\r?\n/)){
+    const t=line.trim();
+    if(!t || /^(ch|sta|chainage)/i.test(t)) continue;      // skip a header row
+    const p=t.split(/[\s,;\t]+/).filter(Boolean);
+    if(p.length<3) continue;
+    const ch=dChain(p[0]), gl=parseFloat(p[1]), il=parseFloat(p[2]);
+    if(![ch,gl,il].every(isFinite)) continue;
+    rows.push({ch,gl,il});
+  }
+  return rows.sort((a,b)=>a.ch-b.ch);
+}
+
+/**
+ * Longitudinal profile. Civil convention: the drawing sits above a data band
+ * carrying chainage, ground level, invert and cut depth, so the figures can be
+ * read off without scaling. Vertical exaggeration is unavoidable on a channel
+ * profile and is stated on the drawing rather than left for the reader to infer.
+ */
+function dProfile(rows){
+  if(rows.length<2) return '';
+  const W=940, PAD={l:86,r:34,t:46,b:132};
+  const PH=250;                                   // plot height
+  const x0=rows[0].ch, x1=rows[rows.length-1].ch;
+  const lo=Math.min(...rows.map(r=>Math.min(r.gl,r.il)));
+  const hi=Math.max(...rows.map(r=>Math.max(r.gl,r.il)));
+  const span=Math.max(hi-lo,0.5), datum=Math.floor((lo-span*0.18)*10)/10;
+  const top=hi+span*0.14;
+  const X=c=>PAD.l+((c-x0)/((x1-x0)||1))*(W-PAD.l-PAD.r);
+  const Y=l=>PAD.t+(1-(l-datum)/((top-datum)||1))*PH;
+  const Hpx=PAD.t+PH+PAD.b;
+  const hScale=(x1-x0)/(W-PAD.l-PAD.r), vScale=(top-datum)/PH;
+  const exag=(hScale/vScale);
+  const F='font-family="Arial,Helvetica,sans-serif"';
+  const o=[`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hpx}" width="100%" style="background:#fff;border-radius:8px">`];
+  o.push(`<defs><pattern id="dcut" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="8" stroke="#b08968" stroke-width="1" opacity=".55"/></pattern></defs>`);
+
+  // level gridlines
+  const step=span>12?2:span>5?1:span>2?0.5:0.2;
+  for(let L=Math.ceil(datum/step)*step; L<=top; L+=step){
+    o.push(`<line x1="${PAD.l}" y1="${Y(L)}" x2="${W-PAD.r}" y2="${Y(L)}" stroke="#d8d5ce" stroke-width="1"/>`);
+    o.push(`<text x="${PAD.l-8}" y="${Y(L)+4}" ${F} font-size="10.5" text-anchor="end" fill="#5a574f">${L.toFixed(step<1?2:0)}</text>`);
+  }
+  // cut between ground and invert
+  o.push(`<path d="M${rows.map(r=>`${X(r.ch)},${Y(r.gl)}`).join(' L')} L${rows.slice().reverse().map(r=>`${X(r.ch)},${Y(r.il)}`).join(' L')} Z" fill="url(#dcut)" stroke="none"/>`);
+  // the two lines
+  o.push(`<polyline points="${rows.map(r=>`${X(r.ch)},${Y(r.gl)}`).join(' ')}" fill="none" stroke="#6b6358" stroke-width="1.7" stroke-dasharray="7 4"/>`);
+  o.push(`<polyline points="${rows.map(r=>`${X(r.ch)},${Y(r.il)}`).join(' ')}" fill="none" stroke="#111" stroke-width="2.3"/>`);
+  for(const r of rows) o.push(`<line x1="${X(r.ch)}" y1="${PAD.t}" x2="${X(r.ch)}" y2="${PAD.t+PH}" stroke="#e6e3dc" stroke-width="1"/>`);
+
+  // gradients between stations
+  for(let i=0;i<rows.length-1;i++){
+    const a=rows[i], b=rows[i+1], dx=b.ch-a.ch;
+    if(dx<=0) continue;
+    const g=((a.il-b.il)/dx)*100;
+    o.push(`<text x="${(X(a.ch)+X(b.ch))/2}" y="${(Y(a.il)+Y(b.il))/2-7}" ${F} font-size="10" text-anchor="middle" fill="#111">${g.toFixed(2)}%</text>`);
+  }
+  o.push(`<text x="${PAD.l}" y="${PAD.t-16}" ${F} font-size="12" font-weight="700">LONGITUDINAL PROFILE</text>`);
+  o.push(`<text x="${W-PAD.r}" y="${PAD.t-16}" ${F} font-size="10.5" text-anchor="end" fill="#5a574f">Vertical exaggeration ×${exag.toFixed(0)} · levels in metres</text>`);
+  o.push(`<line x1="${PAD.l}" y1="${PAD.t+PH}" x2="${W-PAD.r}" y2="${PAD.t+PH}" stroke="#000" stroke-width="1.4"/>`);
+
+  // data band
+  const band=['CHAINAGE','GROUND LEVEL','INVERT LEVEL','DEPTH OF CUT'];
+  const bh=22, by=PAD.t+PH+10;
+  band.forEach((lab,i)=>{
+    const y=by+i*bh;
+    o.push(`<line x1="${PAD.l}" y1="${y+bh}" x2="${W-PAD.r}" y2="${y+bh}" stroke="#c9c6bd" stroke-width="1"/>`);
+    o.push(`<text x="${PAD.l-8}" y="${y+bh-7}" ${F} font-size="9" text-anchor="end" font-weight="600" fill="#5a574f">${lab}</text>`);
+  });
+  o.push(`<line x1="${PAD.l}" y1="${by}" x2="${W-PAD.r}" y2="${by}" stroke="#000" stroke-width="1.2"/>`);
+  for(const r of rows){
+    const v=[dChainFmt(r.ch), r.gl.toFixed(2), r.il.toFixed(2), (r.gl-r.il).toFixed(2)];
+    o.push(`<line x1="${X(r.ch)}" y1="${by}" x2="${X(r.ch)}" y2="${by+4*bh}" stroke="#e6e3dc" stroke-width="1"/>`);
+    v.forEach((t,i)=>o.push(`<text x="${X(r.ch)}" y="${by+i*bh+bh-7}" ${F} font-size="9.5" text-anchor="middle" transform="rotate(-90 ${X(r.ch)} ${by+i*bh+bh-7})">${t}</text>`));
+  }
+  o.push(`<text x="${PAD.l}" y="${Hpx-8}" ${F} font-size="10" fill="#5a574f">Existing ground — dashed · Proposed invert — solid · Cut hatched</text>`);
+  o.push(`</svg>`);
+  return o.join('');
+}
+
+/**
+ * Standard details. These are fixed construction details from the Engineering
+ * Binder, not computed from the reach — the same four sheets accompany every
+ * job, which is exactly why they are worth drawing once and reusing.
+ */
+function dDetails(blockName, spacing){
+  const F='font-family="Arial,Helvetica,sans-serif"';
+  // Own arrow markers: these details can render before any cross-section
+  // exists, so they cannot borrow the ids defined in dSection's <defs>.
+  const DEFS=`<defs>
+    <marker id="xar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#000"/></marker>
+    <marker id="xal" markerWidth="9" markerHeight="9" refX="0" refY="3" orient="auto"><path d="M8,0 L0,3 L8,6 Z" fill="#000"/></marker>
+  </defs>`;
+  const frame=(w,h,title,body)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" style="background:#fff;border-radius:8px">
+    ${DEFS}${body}
+    <rect x="10" y="${h-30}" width="${w-20}" height="22" fill="none" stroke="#000" stroke-width="1"/>
+    <text x="18" y="${h-14}" ${F} font-size="11" font-weight="700">${title}</text></svg>`;
+
+  // 1 — anchor
+  const d1=frame(460,290,'DETAIL 1 — ANCHOR',`
+    <path d="M30,90 L430,90" stroke="#8d8a80" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="30" y="92" width="400" height="16" fill="#e8e6e0" stroke="#111" stroke-width="1.6"/>
+    <path d="M30,108 L430,108" stroke="#1b5e33" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="436" y="104" ${F} font-size="9.5" fill="#1b5e33" text-anchor="end" transform="translate(0,22)">geotextile</text>
+    <line x1="230" y1="92" x2="268" y2="250" stroke="#97231f" stroke-width="2.4"/>
+    <path d="M258,246 L286,254 L262,264 Z" fill="#97231f"/>
+    <line x1="230" y1="92" x2="230" y2="250" stroke="#111" stroke-width="0.8" stroke-dasharray="3 3"/>
+    <path d="M230,170 A80,80 0 0,0 248,172" fill="none" stroke="#111" stroke-width="0.9"/>
+    <text x="252" y="168" ${F} font-size="10">15° off vertical, into the face</text>
+    <line x1="400" y1="92" x2="400" y2="250" stroke="#000" stroke-width="1" marker-start="url(#xal)" marker-end="url(#xar)"/>
+    <text x="394" y="175" ${F} font-size="10.5" font-weight="600" text-anchor="end">1.20 m min</text>
+    <text x="30" y="275" ${F} font-size="10" fill="#5a574f">Duckbill™ or approved equivalent, driven to undisturbed soil. ${blockName} mat over geotextile.</text>
+    <text x="30" y="78" ${F} font-size="10" fill="#5a574f">Anchors at ${spacing.toFixed(2)} m centres both directions</text>`);
+
+  // 2 — edge anchor trench
+  const d2=frame(460,290,'DETAIL 2 — EDGE ANCHOR TRENCH',`
+    <path d="M30,110 L250,110 L250,215 L350,215 L350,110 L430,110" fill="none" stroke="#8d8a80" stroke-width="1.3"/>
+    <rect x="250" y="110" width="100" height="105" fill="#efede7" stroke="#111" stroke-width="1.2"/>
+    <text x="300" y="168" ${F} font-size="10" text-anchor="middle">compacted</text>
+    <text x="300" y="182" ${F} font-size="10" text-anchor="middle">granular fill</text>
+    <path d="M30,96 L250,96 L250,200" fill="none" stroke="#111" stroke-width="2.4"/>
+    <path d="M30,106 L244,106 L244,206" fill="none" stroke="#1b5e33" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <line x1="250" y1="86" x2="350" y2="86" stroke="#000" stroke-width="1" marker-start="url(#xal)" marker-end="url(#xar)"/>
+    <text x="300" y="79" ${F} font-size="10.5" font-weight="600" text-anchor="middle">300 mm</text>
+    <line x1="372" y1="110" x2="372" y2="215" stroke="#000" stroke-width="1" marker-start="url(#xal)" marker-end="url(#xar)"/>
+    <text x="378" y="166" ${F} font-size="10.5" font-weight="600">300 mm</text>
+    <line x1="120" y1="96" x2="120" y2="66" stroke="#97231f" stroke-width="2"/>
+    <text x="126" y="70" ${F} font-size="10" fill="#97231f">anchors @ 600 mm c/c along the edge</text>
+    <text x="30" y="258" ${F} font-size="10" fill="#5a574f">Mat and geotextile folded into the trench and backfilled. Both banks, and at leading</text>
+    <text x="30" y="272" ${F} font-size="10" fill="#5a574f">and trailing edges of the works.</text>`);
+
+  // 3 — mat placement and overlap
+  const d3=frame(460,290,'DETAIL 3 — PLACEMENT AND OVERLAP',`
+    <path d="M40,150 L420,150" stroke="#8d8a80" stroke-width="1" stroke-dasharray="4 4"/>
+    <rect x="40" y="130" width="200" height="18" fill="#e8e6e0" stroke="#111" stroke-width="1.6"/>
+    <rect x="212" y="112" width="208" height="18" fill="#dcd9d2" stroke="#111" stroke-width="1.6"/>
+    <path d="M40,148 L240,148" stroke="#1b5e33" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <path d="M212,130 L420,130" stroke="#1b5e33" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <line x1="212" y1="100" x2="240" y2="100" stroke="#000" stroke-width="1" marker-start="url(#xal)" marker-end="url(#xar)"/>
+    <text x="226" y="93" ${F} font-size="10.5" font-weight="600" text-anchor="middle">150 mm min</text>
+    <path d="M300,196 L130,196" stroke="#2f7da8" stroke-width="2.2"/>
+    <path d="M138,190 L124,196 L138,202 Z" fill="#2f7da8"/>
+    <text x="216" y="214" ${F} font-size="11" font-weight="700" fill="#2f7da8" text-anchor="middle">FLOW</text>
+    <text x="300" y="178" ${F} font-size="10" text-anchor="middle">upstream mat</text>
+    <text x="130" y="178" ${F} font-size="10" text-anchor="middle">downstream mat</text>
+    <text x="40" y="248" ${F} font-size="10" fill="#5a574f">Place downstream first and work upstream, so flow passes over each joint and</text>
+    <text x="40" y="262" ${F} font-size="10" fill="#5a574f">never into it. On side slopes start at the toe. Never place top-down.</text>`);
+
+  // 4 — clamping
+  const d4=frame(460,290,'DETAIL 4 — CABLE CLAMPING',`
+    <rect x="60" y="70" width="150" height="150" fill="#f2f1ee" stroke="#111" stroke-width="1.6"/>
+    <rect x="214" y="70" width="150" height="150" fill="#f2f1ee" stroke="#111" stroke-width="1.6"/>
+    <text x="135" y="150" ${F} font-size="10.5" text-anchor="middle">mat A</text>
+    <text x="289" y="150" ${F} font-size="10.5" text-anchor="middle">mat B</text>
+    ${[102,145,188].map(y=>`<circle cx="212" cy="${y}" r="5.5" fill="#97231f"/>`).join('')}
+    <circle cx="135" cy="68" r="5.5" fill="#97231f"/>
+    <text x="372" y="106" ${F} font-size="10" fill="#97231f">3 clamps</text>
+    <text x="372" y="120" ${F} font-size="10" fill="#97231f">on the long side</text>
+    <text x="135" y="56" ${F} font-size="10" fill="#97231f" text-anchor="middle">1 on the short side</text>
+    <text x="60" y="248" ${F} font-size="10" fill="#5a574f">302/304 stainless clamps only, minimum two per connection point, torqued to</text>
+    <text x="60" y="262" ${F} font-size="10" fill="#5a574f">specification. Over-tightening crushes the strand. Cable is never spliced on site.</text>`);
+
+  return [d1,d2,d3,d4];
+}
+
 function designRender(){
   const out=document.getElementById('d-out');
-  if(!designReaches.length){ out.innerHTML=''; return; }
+  const levels=dParseLevels((document.getElementById('d-levels')||{}).value);
+  if(!designReaches.length && levels.length<2){ out.innerHTML=''; return; }
   const esc=s=>String(s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
   const n2=v=>v.toLocaleString('en',{maximumFractionDigits:0});
   let h='';
 
+  if(designReaches.length){
   h+=`<div class="sechdr"><div class="sn">01</div><h2 style="font-size:17px;font-weight:700;color:#fff">Reach Schedule</h2></div>
   <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>FoS</th></tr></thead><tbody>`;
   for(const r of designReaches){
@@ -2361,6 +2551,20 @@ function designRender(){
   const none=designReaches.filter(r=>!r.chosen);
   if(none.length) h+=`<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:8px;padding:12px 14px;margin:12px 0;font-size:12.5px;color:#fcd34d;line-height:1.65">
     ⚠ ${none.map(r=>esc(r.name)).join(', ')} — no standard block carries the flow within the stated depth. Deepen or widen the section, flatten the gradient, or specify an engineered anchored design with IECS Africa.</div>`;
+  }
+
+  if(levels.length>=2){
+    const fall=levels[0].il-levels[levels.length-1].il;
+    const run=levels[levels.length-1].ch-levels[0].ch;
+    const maxCut=Math.max(...levels.map(r=>r.gl-r.il));
+    h+=`<div class="sechdr"><div class="sn">02</div><h2 style="font-size:17px;font-weight:700;color:#fff">Longitudinal Profile</h2></div>
+      <div style="margin-bottom:8px">${dProfile(levels)}</div>
+      <p style="font-size:11.5px;color:#9aa9bd;line-height:1.65;margin-bottom:20px">
+        ${levels.length} stations over ${n2(run)} m · invert falls ${fall.toFixed(2)} m, mean gradient
+        ${run>0?((fall/run)*100).toFixed(2):'—'}% · deepest cut ${maxCut.toFixed(2)} m.
+        Levels as supplied by the engineer; the tool does not survey or interpolate between stations.
+      </p>`;
+  }
 
   for(const r of designReaches){
     if(!r.chosen) continue;
@@ -2384,10 +2588,24 @@ function designRender(){
 
   const tot=designReaches.filter(r=>r.chosen).reduce((a,r)=>a+r.area,0);
   const totL=designReaches.reduce((a,r)=>a+r.L,0);
+
+  if(designReaches.length){
+    const heaviest=designReaches.filter(r=>r.chosen).sort((a,b)=>b.chosen.bk.t-a.chosen.bk.t)[0];
+    const sp=Math.min(...designReaches.map(r=>r.spacing));
+    h+=`<div class="sechdr"><div class="sn">03</div><h2 style="font-size:17px;font-weight:700;color:#fff">Standard Details</h2></div>
+      <p style="font-size:11.5px;color:#9aa9bd;line-height:1.65;margin-bottom:12px">
+        Construction details per the Cable Concrete® Engineering Binder, Part 6. These accompany every
+        installation and are not reach-specific. Not to scale.
+      </p>
+      <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));margin-bottom:22px">
+        ${dDetails(heaviest?heaviest.chosen.bk.name:'Cable Concrete®', isFinite(sp)?sp:2.44).map(s=>`<div>${s}</div>`).join('')}
+      </div>`;
+  }
+
   h+=`<div class="card" style="border-color:rgba(74,222,128,.3)">
     <div style="font-size:13px;color:#cbd5e1;line-height:1.8">
       <strong style="color:#86efac">Scheme total</strong><br>
-      ${designReaches.length} reach${designReaches.length>1?'es':''} · ${n2(totL)} m · ${n2(tot)} m² of Cable Concrete® lining · ${n2(Math.ceil(tot/11.90))} mats
+      ${designReaches.length} reach${designReaches.length===1?'':'es'} · ${n2(totL)} m · ${n2(tot)} m² of Cable Concrete® lining · ${n2(Math.ceil(tot/11.90))} mats
     </div></div>
   <div style="display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 30px">
     <button class="bp no-print" onclick="window.print()" style="font-size:14px">🖨 Print / Save as PDF</button>
