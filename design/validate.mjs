@@ -51,7 +51,7 @@ for (const [name, L, b, top, clear, S, Q] of REACHES) {
   const yR = normalDepth(b, z, S, N_REPORT, Q);
   const y  = normalDepth(b, z, S, N_CC35,   Q);
   const f  = flowAt(b, y, z, S, N_CC35);
-  const pick = selectBlock(f.V, f.tauBed).find(p => p.ok);
+  const pick = selectBlock(f.V, f.tau).find(p => p.ok);
   const fits = y <= clear;
 
   const H = clear + freeboard(Q);
@@ -65,18 +65,18 @@ for (const [name, L, b, top, clear, S, Q] of REACHES) {
     console.error(`  FAIL ${name}: got ${pick ? pick.name : 'none'}/fits=${fits}, ` +
                   `expected ${exp.block}/fits=${exp.fits}`);
   }
-  rows.push({ name, Q, z, yR, y, clear, fits, V: f.V, tau: f.tauBed, pick });
+  rows.push({ name, Q, z, yR, y, clear, fits, V: f.V, tau: f.tau, pick });
 }
 
 const w = (s, n) => String(s).padStart(n);
-console.log('Reach       Q25    z     y@0.012  y@0.0245   clear  fits   V      tau   block (FoS)');
+console.log('Reach       Q25    z     y@0.012  y@0.0245   clear  fits   V      tau   block (margin)');
 console.log('-'.repeat(94));
 for (const r of rows) {
   console.log(
     r.name.padEnd(11) + w(r.Q.toFixed(1), 5) + w(r.z.toFixed(2), 6) +
     w(r.yR.toFixed(2), 9) + w(r.y.toFixed(2), 10) + w(r.clear.toFixed(1), 8) +
     w(r.fits ? 'yes' : 'NO', 6) + w(r.V.toFixed(2), 7) + w(r.tau.toFixed(0), 6) +
-    '  ' + (r.pick ? `${r.pick.name} (${r.pick.fos.toFixed(2)}, ${r.pick.gov})` : 'NONE ADEQUATE'));
+    '  ' + (r.pick ? `${r.pick.name} (${r.pick.margin.toFixed(2)}, ${r.pick.gov})` : 'NONE ADEQUATE'));
 }
 console.log('-'.repeat(94));
 console.log(`Lining area to top of section: ${Math.round(area).toLocaleString()} m²  ` +
