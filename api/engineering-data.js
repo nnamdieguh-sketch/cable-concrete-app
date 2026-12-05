@@ -9,11 +9,45 @@
 // with quiz answers, and get rate-limited before pulling enough samples to
 // reconstruct the dataset.
 
+// NOTE ON THE CC G2 MAT SIZE — do not "correct" this from the binder.
+// The Engineering Binder's G2 specification states 2.44 x 6.1 m (8' x 20'),
+// twice. That predates the product: CC G2 has since been redesigned onto the
+// same 2.44 x 4.88 m mat as CC 35, CC 45 and CC 70, confirmed by IECS Africa
+// in December 2026. The binder text is stale on this point, so a future reader
+// checking the app against it will find a discrepancy that is not an error.
 const B = {
   CCG2: { name: "CC G2", sub: "Permeable Paving & Gentle Slopes", h: "80–88 mm", wt: "25–28 lbs/sf", vel: "4.0 m/s (good)", oa: "40%", ms: "2.44m × 4.88m", ma: 11.9, c: "#4ade80", sh: "182 N/m²", nc: "0.019–0.022", nb: "0.03–0.035", bh: '2.5"', cb: "302/304 SS or polyester braided" },
   CC35: { name: "CC 35", sub: "Channel Lining & Moderate Slopes", h: '114–127 mm (4.5")', wt: "37–40 lbs/sf", vel: "5.2 m/s (good) / 2.7 (poor)", oa: "20%", ms: "2.44m × 4.88m", ma: 11.9, c: "#60a5fa", sh: "325 N/m²", nc: "0.022–0.027", nb: "0.03–0.035", bh: '4.5"', cb: 'SS 1×19 5/32"/4mm' },
   CC45: { name: "CC 45", sub: "Steep Slopes & High Velocity", h: '140–152 mm (5.5")', wt: "47–52 lbs/sf", vel: "6.1 m/s (good) / 3.5 (poor)", oa: "20%", ms: "2.44m × 4.88m", ma: 11.9, c: "#f59e0b", sh: "390 N/m²", nc: "0.024–0.029", nb: "0.03–0.035", bh: '5.5"', cb: 'SS 1×19 5/32"/4mm' },
   CC70: { name: "CC 70", sub: "Shoreline, Coastal & Extreme Flow", h: '216–229 mm (8.5")', wt: "72–78 lbs/sf", vel: "7.6 m/s (good) / 4.0 (poor)", oa: "20%", ms: "2.44m × 4.88m", ma: 11.9, c: "#f87171", sh: "625 N/m²", nc: "0.028–0.033", nb: "0.03–0.035", bh: '8.5"', cb: 'SS 1×19 3/16"/4.8mm' },
+};
+
+// Individual block geometry, from the Engineering Binder specifications.
+//
+//   CC 35/45/70  "292.10mm (11.5") square top faces and 393.70mm (15.5")
+//                 square bottoms. Variations between the mat systems are the
+//                 block heights and weights."
+//   CC G2        "190.5mm (7.5") hexagonal top faces and 228.6mm (9.0")
+//                 hexagonal bottoms."
+//
+// Needed for the NCMA TEK 11-12A factor of safety, whose moment arms come from
+// the unit's own dimensions. The BOTTOM face governs: the pivot is the block's
+// downstream bottom edge, which is also the face in contact with the subgrade.
+//
+// The G2 block faces below are the binder's figures. The G2 MAT has since been
+// redesigned to 2.44 x 4.88 m (see the note above B), so whether the block face
+// changed with it is unconfirmed — worth checking with IECS before the factor
+// of safety is relied on for CC G2.
+//
+// NOTE the hexagon. The binder does not say whether 228.6 mm is across flats or
+// across corners, and the two give different moment arms (131.9 mm against
+// 114.3 mm). Treated as across flats, which is the smaller arm and so the
+// conservative reading, and flagged here for IECS to confirm.
+const BLOCK_GEOM = {
+  CCG2: { shape: 'hex',    topMM: 190.5,  botMM: 228.6,  acrossFlats: true },
+  CC35: { shape: 'square', topMM: 292.10, botMM: 393.70 },
+  CC45: { shape: 'square', topMM: 292.10, botMM: 393.70 },
+  CC70: { shape: 'square', topMM: 292.10, botMM: 393.70 },
 };
 
 const MILD = [
@@ -120,5 +154,5 @@ module.exports = function handler(req, res) {
     return res.status(405).json({ error: 'POST only' });
   }
   res.setHeader('Cache-Control', 'no-store');
-  return res.status(200).json({ B, MILD, STEEP, MN, SAFL35, SAFL45, ANCHORS, COMPS, PRICING });
+  return res.status(200).json({ B, BLOCK_GEOM, MILD, STEEP, MN, SAFL35, SAFL45, ANCHORS, COMPS, PRICING });
 };
