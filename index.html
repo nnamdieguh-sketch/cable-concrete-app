@@ -221,20 +221,77 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
 .sheettitle{font-size:14px;font-weight:700;color:#fff;flex:1;min-width:0}
 .sheetmeta{font-size:12px;color:#c3cedd}
 .sheetbody{padding:10px}
+/* ── PRINT ────────────────────────────────────────────────────────────────
+   The app is designed dark: pale greys and greens on near-black. Printed as
+   designed, every body row comes out as a ghost on white paper — which is
+   exactly what the first trial produced. So print is not a recolouring of the
+   screen, it is its own document: black on white, no fills, no app chrome,
+   and none of the input form. Nearly every rule needs !important because the
+   colours are set inline on the elements by the renderers. */
+@page{size:A4 portrait;margin:14mm 12mm}
 @media print{
-  /* One drawing per page, so the set prints as a book. */
-  .sheetwrap{break-inside:avoid;break-after:page;border:1px solid #000;background:#fff}
-  .sheethead{background:#fff;border-bottom:1px solid #000}
-  .sheetno,.sheettitle,.sheetmeta{color:#000!important}
-  .sheetwrap:last-of-type{break-after:auto}
-  table{break-inside:auto} tr{break-inside:avoid}
+  html,body{background:#fff!important;color:#000!important;font-size:10.5pt;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap,.wrap.wide{padding:0!important;max-width:100%!important}
+  .hdr,.no-print,#install-cta,.dcol-in{display:none!important}
+  /* Everything black, except inside the drawings, which carry their own
+     deliberate draughting colours (water blue, geotextile green, anchor red). */
+  body *:not(svg):not(svg *){color:#000!important;text-shadow:none!important;
+    background-image:none!important;box-shadow:none!important}
+  .dsplit{display:block!important}
+
+  /* Section headings. The number badge becomes a plain prefix rather than a
+     green chip, and the title has to be forced black — it is set to #fff
+     inline, which is how it vanished into the page. */
+  .sechdr{border-bottom:1px solid #000!important;margin:18px 0 10px!important;
+    padding-bottom:5px!important;break-after:avoid;break-inside:avoid}
+  .sechdr h2{font-size:13pt!important;font-weight:700!important}
+  .sechdr .sn{background:#fff!important;border:1px solid #000!important;
+    color:#000!important;font-weight:700!important;box-shadow:none!important}
+
+  /* Tables print as engineering tables: ruled, not filled. */
+  .twrap{overflow:visible!important;border:0!important}
+  table{width:100%!important;border-collapse:collapse!important;font-size:9pt!important;
+    break-inside:auto;margin-bottom:8px}
   thead{display:table-header-group}
-  .hdr,.no-print{display:none!important}
-  body{background:#fff!important;color:#000!important;font-size:12px}
-  .card{background:#fff!important;border:1px solid #ccc!important;break-inside:avoid}
-  .wrap{padding:0!important;max-width:100%!important}
-  *{color-adjust:exact;-webkit-print-color-adjust:exact}
+  tr{break-inside:avoid}
+  th{background:#fff!important;border-top:1.2px solid #000!important;
+    border-bottom:1.2px solid #000!important;font-size:8pt!important;
+    font-weight:700!important;letter-spacing:.04em;padding:5px 6px!important;
+    text-align:left;white-space:normal!important}
+  td{border-bottom:.5px solid #777!important;padding:4px 6px!important;
+    font-size:9pt!important;background:#fff!important;vertical-align:top}
+  tbody tr:last-child td{border-bottom:1.2px solid #000!important}
+  td.hi{font-weight:700!important}
+
+  /* Cards carrying prose or the factor-of-safety panel: a rule, not a box. */
+  .card{background:#fff!important;border:0!important;border-top:.8px solid #000!important;
+    border-radius:0!important;padding:8px 0 10px!important;break-inside:avoid}
+  p{orphans:3;widows:3}
+
+  /* One drawing per page, so the set prints as a book. */
+  .sheetwrap{break-inside:avoid;break-after:page;border:1px solid #000!important;
+    border-radius:0!important;background:#fff!important;margin:0 0 10px!important}
+  .sheethead{background:#fff!important;border-bottom:1px solid #000!important;
+    padding:6px 10px!important}
+  .sheetno{font-size:9pt!important;font-weight:700!important}
+  .sheettitle{font-size:10pt!important;font-weight:700!important}
+  .sheetmeta{font-size:8.5pt!important}
+  .sheetbody{padding:6px!important}
+  .sheetbody svg{width:100%!important;height:auto!important}
+  .sheetwrap:last-of-type{break-after:auto}
+  /* The four standard details are small and fixed; forcing a page each left
+     two thirds of every sheet blank. They flow instead, two to a page. */
+  .sheetwrap.sheet-sm{break-after:auto;max-width:150mm}
+
+  /* Print-only cover block, hidden on screen. */
+  .printonly{display:block!important}
+  .pcover{break-after:page;padding-top:30mm}
+  .pcover h1{font-size:20pt!important;font-weight:700;margin:0 0 4px}
+  .pcover .psub{font-size:12pt!important;margin:0 0 26px}
+  .pcover table{width:100%;font-size:10pt!important}
 }
+.printonly{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes gradshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -487,20 +544,20 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
 
 <!-- ── DESIGN DOCUMENT TOOL ── -->
 <div class="page" id="pg-design" style="padding-top:24px">
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+  <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
     <button class="bs" onclick="show('intro')" style="font-size:15px;padding:8px 14px">← Back to Home</button>
   </div>
 
-  <div class="sechdr" style="border-bottom-color:rgba(96,165,250,.35)">
+  <div class="sechdr no-print" style="border-bottom-color:rgba(96,165,250,.35)">
     <div class="sn" style="background:#60a5fa;color:#0a0e14">📐</div>
     <h2 style="font-size:20px;font-weight:700;color:#fff">Channel Design &amp; Document Builder</h2>
   </div>
 
-  <p style="font-size:15px;color:#e3eaf4;line-height:1.7;margin-bottom:6px">
+  <p class="no-print" style="font-size:15px;color:#e3eaf4;line-height:1.7;margin-bottom:6px">
     Enter each reach. The tool sizes the section against your design flow, selects the Cable Concrete® block
     on velocity <em>and</em> shear together, draws the dimensioned cross-section, and builds the quantity bill.
   </p>
-  <p style="font-size:14px;color:#c3cedd;line-height:1.65;margin-bottom:18px">
+  <p class="no-print" style="font-size:14px;color:#c3cedd;line-height:1.65;margin-bottom:18px">
     Cable Concrete® is specified only where the hydraulics support it. Reaches it cannot carry are reported as
     such rather than forced. Discharge is your input — the tool does no hydrology. Output is for the engineer of
     record to review, amend and approve.
@@ -2343,9 +2400,18 @@ function _crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=_crcT[(c^u8[i
 function _zip(files){
   const enc=new TextEncoder(), parts=[], central=[]; let off=0;
   const u16=n=>[n&255,(n>>8)&255], u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255];
+  // A real MS-DOS timestamp. Writing zero into these two fields gives day 0 of
+  // month 0, which is not a date. Lenient unzippers shrug it off — the file
+  // tested clean under `unzip -t` — but strict OOXML readers reject the whole
+  // package, which is why Chrome OS's Office viewer called the first build of
+  // this export corrupt.
+  const _d=new Date();
+  const dosT=((_d.getHours()&31)<<11)|((_d.getMinutes()&63)<<5)|((_d.getSeconds()>>1)&31);
+  const dosD=(((_d.getFullYear()-1980)&127)<<9)|(((_d.getMonth()+1)&15)<<5)|(_d.getDate()&31);
+  const FLAGS=0x0800;                      // bit 11: file names are UTF-8
   for(const [name,text] of files){
     const nb=enc.encode(name), db=enc.encode(text), crc=_crc32(db);
-    const hdr=[...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),
+    const hdr=[...u32(0x04034b50),...u16(20),...u16(FLAGS),...u16(0),...u16(dosT),...u16(dosD),
                ...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)];
     parts.push(new Uint8Array(hdr), nb, db);
     central.push({name:nb,crc,len:db.length,off});
@@ -2353,7 +2419,7 @@ function _zip(files){
   }
   const cd=[];
   for(const c of central) cd.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),
-    ...u16(0),...u16(0),...u16(0),...u16(0),...u32(c.crc),...u32(c.len),...u32(c.len),
+    ...u16(FLAGS),...u16(0),...u16(dosT),...u16(dosD),...u32(c.crc),...u32(c.len),...u32(c.len),
     ...u16(c.name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(c.off)]), c.name);
   const cdSize=cd.reduce((a,x)=>a+x.length,0);
   const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),
@@ -2505,17 +2571,73 @@ function downloadDesignDocx(){
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b}
 <w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>
 </w:body></w:document>`;
+  // A document.xml on its own is enough for Word, which fills in the missing
+  // parts. Stricter readers — Chrome OS's Office viewer, Google Docs import,
+  // most Java and Python OPC libraries — resolve the style, settings and
+  // properties parts before they render anything, and refuse the package when
+  // they are absent. So the export writes a complete one.
+  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const OFF='application/vnd.openxmlformats-officedocument';
   const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="xml" ContentType="application/xml"/>
-<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/document.xml" ContentType="${OFF}.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="${OFF}.wordprocessingml.styles+xml"/>
+<Override PartName="/word/settings.xml" ContentType="${OFF}.wordprocessingml.settings+xml"/>
+<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+<Override PartName="/docProps/app.xml" ContentType="${OFF}.extended-properties+xml"/>
 </Types>`;
   const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+<Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+<Relationship Id="rId3" Type="${REL}/extended-properties" Target="docProps/app.xml"/>
 </Relationships>`;
-  const blob=_zip([['[Content_Types].xml',ct],['_rels/.rels',rels],['word/document.xml',doc]]);
+  const docRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="${REL}/styles" Target="styles.xml"/>
+<Relationship Id="rId2" Type="${REL}/settings" Target="settings.xml"/>
+</Relationships>`;
+  // Arial rather than the Word default: the report is read on Windows, macOS,
+  // Android and Chrome OS, and Arial is the one of these faces present on all
+  // of them, so the line breaks a reviewer sees are the ones intended.
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="${W}">
+<w:docDefaults>
+<w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault>
+<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault>
+</w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:semiHidden/><w:unhideWhenUsed/>
+<w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
+</w:styles>`;
+  const settings=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="${W}"><w:defaultTabStop w:val="720"/><w:compat/></w:settings>`;
+  const iso=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+  const core=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<dc:title>${_x(N.project)} — Cable Concrete® design report</dc:title>
+<dc:creator>${_x(N.engineer)}, ${_x(N.firm)}</dc:creator>
+<cp:lastModifiedBy>${_x(N.engineer)}</cp:lastModifiedBy>
+<dcterms:created xsi:type="dcterms:W3CDTF">${iso}</dcterms:created>
+<dcterms:modified xsi:type="dcterms:W3CDTF">${iso}</dcterms:modified>
+</cp:coreProperties>`;
+  const app=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="${OFF}.extended-properties" xmlns:vt="${OFF}.docPropsVTypes">
+<Application>Cable Concrete® Channel Design Tool</Application><Company>${_x(N.firm)}</Company>
+</Properties>`;
+  const blob=_zip([
+    ['[Content_Types].xml',ct],
+    ['_rels/.rels',rels],
+    ['word/document.xml',doc],
+    ['word/_rels/document.xml.rels',docRels],
+    ['word/styles.xml',styles],
+    ['word/settings.xml',settings],
+    ['docProps/core.xml',core],
+    ['docProps/app.xml',app],
+  ]);
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download=(N.project==='[Project]'?'Cable-Concrete-Design-Report':N.project.replace(/[^\w -]/g,'').trim().replace(/\s+/g,'-'))+'.docx';
@@ -2657,9 +2779,23 @@ function designAddReach(){
 }
 
 /** Dimensioned cross-section. Lining thickness exaggerated so it reads at page size. */
-function dSection(r){
+function dSection(r, meta){
   if(!r.chosen) return '';
-  const W=940, PAD={l:80,r:80,t:70,b:110};
+  // The sheet is laid out as three reserved bands: the drawing, a dimension
+  // strip beneath it, and a title block at the foot. The first build drew the
+  // title block over the bottom padding and put the top-of-section dimension
+  // through the middle of it, so the two collided on every print. Nothing is
+  // allowed to be placed by eye any more — each band has its own extent.
+  // Type has to be sized against the paper, not against the viewBox. At
+  // 1180 units across a 176 mm printed sheet one unit is 0.149 mm, so a
+  // 10-unit label prints at about 4 pt — which is why the first trial came
+  // out unreadable. 1 pt is 2.37 units here; TY keeps that in one place.
+  const TY=2.37, pt=n=>(n*TY).toFixed(1);
+  const TB=118;                                    // title block height
+  // PAD.b has to hold two stacked dimension lines clear of the lining above
+  // and the title block below; BAND sits 158 units under the invert whatever
+  // the section depth, so the clearances below are fixed, not incidental.
+  const W=1180, PAD={l:180,r:236,t:118,b:170+TB};
   const halfTop=r.b/2 + r.z*r.H, topW=r.b + 2*r.z*r.H;
   const s=(W-PAD.l-PAD.r)/(topW+3);
   const Hpx=r.H*s+PAD.t+PAD.b, cx=W/2;
@@ -2675,7 +2811,7 @@ function dSection(r){
   o.push(`<path d="M${X(-gx)},${Y(r.H)} L${X(-halfTop)},${Y(r.H)} L${X(-r.b/2)},${Y(0)} L${X(r.b/2)},${Y(0)} L${X(halfTop)},${Y(r.H)} L${X(gx)},${Y(r.H)} L${X(gx)},${Y(-0.5)} L${X(-gx)},${Y(-0.5)} Z" fill="url(#dg)"/>`);
   o.push(`<path d="M${X(-(r.b/2+r.z*y))},${Y(y)} L${X(-r.b/2)},${Y(0)} L${X(r.b/2)},${Y(0)} L${X(r.b/2+r.z*y)},${Y(y)} Z" fill="url(#dw)"/>`);
   o.push(`<line x1="${X(-(r.b/2+r.z*y))}" y1="${Y(y)}" x2="${X(r.b/2+r.z*y)}" y2="${Y(y)}" stroke="#2f7da8" stroke-width="1.5"/>`);
-  o.push(`<text x="${X(r.b/2+r.z*y)+6}" y="${Y(y)-5}" ${F} font-size="11" fill="#2f7da8">DWL ${y.toFixed(2)} m</text>`);
+  o.push(`<text x="${X(r.b/2+r.z*y)-10}" y="${Y(y)-9}" ${F} font-size="${pt(8)}" fill="#2f7da8" text-anchor="end">DWL ${y.toFixed(2)} m</text>`);
   o.push(`<path d="M${X(-halfTop)},${Y(r.H)} L${X(-r.b/2)},${Y(0)} L${X(r.b/2)},${Y(0)} L${X(halfTop)},${Y(r.H)}" fill="none" stroke="#111" stroke-width="2.4"/>`);
   o.push(`<path d="M${X(-halfTop-t*r.z)},${Y(r.H-t)} L${X(-r.b/2-t*r.z)},${Y(-t)} L${X(r.b/2+t*r.z)},${Y(-t)} L${X(halfTop+t*r.z)},${Y(r.H-t)}" fill="none" stroke="#111" stroke-width="1.3"/>`);
   o.push(`<path d="M${X(-halfTop-t*r.z-0.1*r.z)},${Y(r.H-t-0.1)} L${X(-r.b/2-t*r.z-0.1*r.z)},${Y(-t-0.1)} L${X(r.b/2+t*r.z+0.1*r.z)},${Y(-t-0.1)} L${X(halfTop+t*r.z+0.1*r.z)},${Y(r.H-t-0.1)}" fill="none" stroke="#1b5e33" stroke-width="1.4" stroke-dasharray="6 4"/>`);
@@ -2686,22 +2822,54 @@ function dSection(r){
     o.push(`<line x1="${X(x)}" y1="${Y(lev-t)}" x2="${X(x)}" y2="${Y(lev-t-0.5)}" stroke="#97231f" stroke-width="1.4"/>`);
     o.push(`<path d="M${X(x)-4},${Y(lev-t-0.5)} L${X(x)+4},${Y(lev-t-0.5)} L${X(x)},${Y(lev-t-0.7)} Z" fill="#97231f"/>`);
   }
-  const dim=(x1,x2,yl,txt)=>{o.push(`<line x1="${X(x1)}" y1="${yl}" x2="${X(x2)}" y2="${yl}" stroke="#000" stroke-width="1" marker-start="url(#dal)" marker-end="url(#dar)"/><text x="${(X(x1)+X(x2))/2}" y="${yl-6}" ${F} font-size="12" font-weight="600" text-anchor="middle">${txt}</text>`);};
-  dim(-r.b/2,r.b/2,Y(0)+40,`${r.b.toFixed(2)} m bed`);
-  dim(-halfTop,halfTop,Hpx-48,`${topW.toFixed(2)} m top of section`);
-  const vx=X(halfTop)+40;
-  o.push(`<line x1="${vx}" y1="${Y(0)}" x2="${vx}" y2="${Y(y)}" stroke="#000" stroke-width="1" marker-start="url(#dal)" marker-end="url(#dar)"/><text x="${vx+6}" y="${(Y(0)+Y(y))/2+4}" ${F} font-size="11.5" font-weight="600">${y.toFixed(2)} m water</text>`);
-  o.push(`<line x1="${vx}" y1="${Y(y)}" x2="${vx}" y2="${Y(r.H)}" stroke="#000" stroke-width="1" marker-start="url(#dal)" marker-end="url(#dar)"/><text x="${vx+6}" y="${(Y(y)+Y(r.H))/2+4}" ${F} font-size="11.5" font-weight="600">${(r.H-y).toFixed(2)} m to top</text>`);
-  if(!r.rect) o.push(`<text x="${X(-halfTop)-8}" y="${Y(r.H/2)}" ${F} font-size="11.5" font-weight="600" text-anchor="end">1V : ${r.z.toFixed(2)}H</text>`);
-  const lead=(x,lev,dx,dy,txt,col)=>o.push(`<line x1="${X(x)}" y1="${Y(lev)}" x2="${X(x)+dx}" y2="${Y(lev)+dy}" stroke="${col}" stroke-width="1"/><text x="${X(x)+dx+4}" y="${Y(lev)+dy+4}" ${F} font-size="11" fill="${col}">${txt}</text>`);
-  lead(-r.b/4,-t/2,-120,-48,`${r.chosen.bk.name} — ${Math.round(r.chosen.bk.t*1000)} mm`,'#111');
-  lead(r.b/4,-t-0.1,105,-74,'Non-woven geotextile 6.1 oz/yd²','#1b5e33');
-  lead(halfTop*0.7,r.H*0.7,90,44,`Anchors @ ${r.spacing.toFixed(2)} m c/c`,'#97231f');
-  o.push(`<rect x="${W-392}" y="${Hpx-84}" width="376" height="70" fill="none" stroke="#000" stroke-width="1.2"/>`);
-  o.push(`<text x="${W-381}" y="${Hpx-64}" ${F} font-size="12" font-weight="700">TYPICAL CROSS-SECTION — ${r.name}</text>`);
-  o.push(`<text x="${W-381}" y="${Hpx-48}" ${F} font-size="10.5">Chainage ${r.ch} · ${r.rect?'Rectangular':'Trapezoidal'} · Cable Concrete® ${r.chosen.bk.name}</text>`);
-  o.push(`<text x="${W-381}" y="${Hpx-33}" ${F} font-size="10.5">Q ${r.Q} m³/s · V ${r.chosen.f.V.toFixed(2)} m/s · S ${(r.S*100).toFixed(2)}% · FoS ${r.chosen.sel.margin.toFixed(2)}</text>`);
-  o.push(`<text x="${W-381}" y="${Hpx-19}" ${F} font-size="10" fill="#5a574f">Lining thickness exaggerated. Dimensions in metres.</text>`);
+  const dim=(x1,x2,yl,txt)=>{o.push(`<line x1="${X(x1)}" y1="${yl}" x2="${X(x2)}" y2="${yl}" stroke="#000" stroke-width="1.6" marker-start="url(#dal)" marker-end="url(#dar)"/><text x="${(X(x1)+X(x2))/2}" y="${yl-9}" ${F} font-size="${pt(9)}" font-weight="600" text-anchor="middle">${txt}</text>`);};
+  const BAND=Hpx-TB-12;                            // top of the title block
+  // Both dimension lines live in the strip between the section and the title
+  // block, stacked outward with real clearance, rather than one of them lying
+  // across the lining and the other inside the title block as before.
+  dim(-r.b/2,r.b/2,BAND-62,`${r.b.toFixed(2)} m bed`);
+  dim(-halfTop,halfTop,BAND-20,`${topW.toFixed(2)} m top of section`);
+  const vx=W-PAD.r+66;
+  o.push(`<line x1="${vx}" y1="${Y(0)}" x2="${vx}" y2="${Y(y)}" stroke="#000" stroke-width="1.6" marker-start="url(#dal)" marker-end="url(#dar)"/><text x="${vx+9}" y="${(Y(0)+Y(y))/2+6}" ${F} font-size="${pt(9)}" font-weight="600">${y.toFixed(2)} m water</text>`);
+  o.push(`<line x1="${vx}" y1="${Y(y)}" x2="${vx}" y2="${Y(r.H)}" stroke="#000" stroke-width="1.6" marker-start="url(#dal)" marker-end="url(#dar)"/><text x="${vx+9}" y="${(Y(y)+Y(r.H))/2+6}" ${F} font-size="${pt(9)}" font-weight="600">${(r.H-y).toFixed(2)} m to top</text>`);
+  if(!r.rect) o.push(`<text x="${X(-halfTop)-12}" y="${Y(r.H/2)}" ${F} font-size="${pt(9)}" font-weight="600" text-anchor="end">1V : ${r.z.toFixed(2)}H</text>`);
+
+  // A key, not leaders. A channel 15 m wide and 2 m deep draws as a shallow
+  // band with no room above it, so free leader lines inevitably run into the
+  // dimension stack or into each other — which is what the first trial did.
+  // Fixed key rows cannot collide with anything, and they say more.
+  const kx=14, ky=12, kw=640, kh=26+3*23;
+  o.push(`<rect x="${kx}" y="${ky}" width="${kw}" height="${kh}" fill="#fff" stroke="#000" stroke-width="1"/>`);
+  const krow=(i,col,dash,txt)=>{
+    const yy=ky+26+i*23;
+    o.push(`<line x1="${kx+14}" y1="${yy-6}" x2="${kx+58}" y2="${yy-6}" stroke="${col}" stroke-width="3.2"${dash?` stroke-dasharray="${dash}"`:''}/>`);
+    o.push(`<text x="${kx+70}" y="${yy}" ${F} font-size="${pt(8.5)}">${txt}</text>`);
+  };
+  krow(0,'#111','',`Cable Concrete® ${r.chosen.bk.name} articulated block mat — ${Math.round(r.chosen.bk.t*1000)} mm`);
+  krow(1,'#1b5e33','10 6','Non-woven geotextile, min 6.1 oz/yd², laps 600 mm');
+  krow(2,'#97231f','',`Anchors at ${r.spacing.toFixed(2)} m centres both ways, 1.2 m min, 15° into the face`);
+
+  // Title block: full width at the foot, ruled into three columns.
+  const by=Hpx-TB-6, bx=10, bw=W-20, c1=bx+bw*0.55, c2=bx+bw*0.78;
+  const M=meta||{};
+  o.push(`<rect x="${bx}" y="${by}" width="${bw}" height="${TB}" fill="none" stroke="#000" stroke-width="1.6"/>`);
+  o.push(`<line x1="${c1}" y1="${by}" x2="${c1}" y2="${by+TB}" stroke="#000" stroke-width="1.2"/>`);
+  o.push(`<line x1="${c2}" y1="${by}" x2="${c2}" y2="${by+TB}" stroke="#000" stroke-width="1.2"/>`);
+  const tl=(x,i,txt,o2={})=>o.push(`<text x="${x}" y="${by+26+i*25}" ${F} font-size="${pt(o2.sz||8.5)}"`
+    +`${o2.b?' font-weight="700"':''}${o2.f?` fill="${o2.f}"`:''}>${txt}</text>`);
+  tl(bx+14,0,`TYPICAL CROSS-SECTION — ${r.name}`,{b:true,sz:10});
+  tl(bx+14,1,`Chainage ${r.ch} · ${r.rect?'Rectangular':'Trapezoidal'} · ${r.chosen.bk.name}`);
+  tl(bx+14,2,`Q ${r.Q} m³/s · V ${r.chosen.f.V.toFixed(2)} m/s · S ${(r.S*100).toFixed(2)}%`
+    +` · margin ${r.chosen.sel.margin.toFixed(2)}${r.fos?' · FoS '+r.fos.SF.toFixed(2):''}`);
+  tl(bx+14,3,'Lining thickness exaggerated. Dimensions in metres.',{sz:7.5,f:'#5a574f'});
+  tl(c1+14,0,M.project||'',{b:true,sz:9.5});
+  tl(c1+14,1,M.client?'Client: '+M.client:'',{sz:8.5});
+  tl(c1+14,2,M.location?'Location: '+M.location:'',{sz:8.5});
+  tl(c1+14,3,M.engineer?M.engineer+(M.firm?', '+M.firm:''):'',{sz:7.5,f:'#5a574f'});
+  tl(c2+14,0,'SCALE',{sz:7,f:'#5a574f'});   tl(c2+104,0,'NTS',{b:true,sz:9});
+  tl(c2+14,1,'DATE',{sz:7,f:'#5a574f'});    tl(c2+104,1,(M.date||'').replace(/(\w{3})\w*\s/,'$1 '),{sz:8});
+  tl(c2+14,2,'STATUS',{sz:7,f:'#5a574f'});  tl(c2+104,2,'Preliminary',{sz:8});
+  tl(c2+14,3,'REV',{sz:7,f:'#5a574f'});     tl(c2+104,3,'—',{sz:8});
   o.push(`</svg>`);
   return o.join('');
 }
@@ -2740,8 +2908,21 @@ function dParseLevels(txt){
  */
 function dProfile(rows){
   if(rows.length<2) return '';
-  const W=940, PAD={l:86,r:34,t:46,b:132};
-  const PH=250;                                   // plot height
+  // Same type scale as the cross-section: 1180 units across a 176 mm sheet,
+  // so a point of printed text is 2.37 units. See dSection.
+  const TY=2.37, pt=n=>(n*TY).toFixed(1);
+  // Values in the data band are written across where the stations are far
+  // enough apart to take them, and turned on their side only when they are
+  // not. Rotating them unconditionally, as the first build did, produced a
+  // column of figures longer than the row that held them.
+  const W=1180;
+  const colW=(W-200)/Math.max(rows.length-1,1);
+  const rot=colW<96, bh=rot?74:30;
+  // The left margin carries the data-band row captions AND half of the first
+  // station's value, which is centred on the plot's left edge — size it for
+  // both or the two print on top of each other.
+  const PAD={l:208,r:60,t:62,b:56+4*bh};
+  const PH=320;                                   // plot height
   const x0=rows[0].ch, x1=rows[rows.length-1].ch;
   const lo=Math.min(...rows.map(r=>Math.min(r.gl,r.il)));
   const hi=Math.max(...rows.map(r=>Math.max(r.gl,r.il)));
@@ -2760,7 +2941,7 @@ function dProfile(rows){
   const step=span>12?2:span>5?1:span>2?0.5:0.2;
   for(let L=Math.ceil(datum/step)*step; L<=top; L+=step){
     o.push(`<line x1="${PAD.l}" y1="${Y(L)}" x2="${W-PAD.r}" y2="${Y(L)}" stroke="#d8d5ce" stroke-width="1"/>`);
-    o.push(`<text x="${PAD.l-8}" y="${Y(L)+4}" ${F} font-size="10.5" text-anchor="end" fill="#5a574f">${L.toFixed(step<1?2:0)}</text>`);
+    o.push(`<text x="${PAD.l-10}" y="${Y(L)+6}" ${F} font-size="${pt(8)}" text-anchor="end" fill="#5a574f">${L.toFixed(step<1?2:0)}</text>`);
   }
   // cut between ground and invert
   o.push(`<path d="M${rows.map(r=>`${X(r.ch)},${Y(r.gl)}`).join(' L')} L${rows.slice().reverse().map(r=>`${X(r.ch)},${Y(r.il)}`).join(' L')} Z" fill="url(#dcut)" stroke="none"/>`);
@@ -2774,27 +2955,34 @@ function dProfile(rows){
     const a=rows[i], b=rows[i+1], dx=b.ch-a.ch;
     if(dx<=0) continue;
     const g=((a.il-b.il)/dx)*100;
-    o.push(`<text x="${(X(a.ch)+X(b.ch))/2}" y="${(Y(a.il)+Y(b.il))/2-7}" ${F} font-size="10" text-anchor="middle" fill="#111">${g.toFixed(2)}%</text>`);
+    o.push(`<text x="${(X(a.ch)+X(b.ch))/2}" y="${(Y(a.il)+Y(b.il))/2-10}" ${F} font-size="${pt(8)}" text-anchor="middle" fill="#111">${g.toFixed(2)}%</text>`);
   }
-  o.push(`<text x="${PAD.l}" y="${PAD.t-16}" ${F} font-size="12" font-weight="700">LONGITUDINAL PROFILE — gradients shown are bed fall along the channel</text>`);
-  o.push(`<text x="${W-PAD.r}" y="${PAD.t-16}" ${F} font-size="10.5" text-anchor="end" fill="#5a574f">Vertical exaggeration ×${exag.toFixed(0)} · levels in metres</text>`);
-  o.push(`<line x1="${PAD.l}" y1="${PAD.t+PH}" x2="${W-PAD.r}" y2="${PAD.t+PH}" stroke="#000" stroke-width="1.4"/>`);
+  o.push(`<text x="${PAD.l}" y="${PAD.t-22}" ${F} font-size="${pt(10)}" font-weight="700">LONGITUDINAL PROFILE</text>`);
+  o.push(`<text x="${W-PAD.r}" y="${PAD.t-22}" ${F} font-size="${pt(8)}" text-anchor="end" fill="#5a574f">Vertical exaggeration ×${exag.toFixed(0)} · levels in metres</text>`);
+  o.push(`<line x1="${PAD.l}" y1="${PAD.t+PH}" x2="${W-PAD.r}" y2="${PAD.t+PH}" stroke="#000" stroke-width="1.6"/>`);
 
   // data band
   const band=['CHAINAGE','GROUND LEVEL','INVERT LEVEL','DEPTH OF CUT'];
-  const bh=22, by=PAD.t+PH+10;
+  const by=PAD.t+PH+14;
   band.forEach((lab,i)=>{
     const y=by+i*bh;
     o.push(`<line x1="${PAD.l}" y1="${y+bh}" x2="${W-PAD.r}" y2="${y+bh}" stroke="#c9c6bd" stroke-width="1"/>`);
-    o.push(`<text x="${PAD.l-8}" y="${y+bh-7}" ${F} font-size="9" text-anchor="end" font-weight="600" fill="#5a574f">${lab}</text>`);
+    // Clear of PAD.l by more than half a value: the values are centred on the
+    // station, so the one at chainage zero straddles the plot's left edge.
+    o.push(`<text x="${PAD.l-48}" y="${y+bh/2+5}" ${F} font-size="${pt(7)}" text-anchor="end" font-weight="600" fill="#5a574f">${lab}</text>`);
   });
-  o.push(`<line x1="${PAD.l}" y1="${by}" x2="${W-PAD.r}" y2="${by}" stroke="#000" stroke-width="1.2"/>`);
+  o.push(`<line x1="${PAD.l}" y1="${by}" x2="${W-PAD.r}" y2="${by}" stroke="#000" stroke-width="1.4"/>`);
   for(const r of rows){
     const v=[dChainFmt(r.ch), r.gl.toFixed(2), r.il.toFixed(2), (r.gl-r.il).toFixed(2)];
     o.push(`<line x1="${X(r.ch)}" y1="${by}" x2="${X(r.ch)}" y2="${by+4*bh}" stroke="#e6e3dc" stroke-width="1"/>`);
-    v.forEach((t,i)=>o.push(`<text x="${X(r.ch)}" y="${by+i*bh+bh-7}" ${F} font-size="9.5" text-anchor="middle" transform="rotate(-90 ${X(r.ch)} ${by+i*bh+bh-7})">${t}</text>`));
+    v.forEach((t,i)=>{
+      const cy=by+i*bh+bh/2+(rot?0:5), cx2=X(r.ch);
+      o.push(`<text x="${cx2}" y="${cy}" ${F} font-size="${pt(8)}" text-anchor="middle"`
+        +`${rot?` transform="rotate(-90 ${cx2} ${cy})"`:''}>${t}</text>`);
+    });
   }
-  o.push(`<text x="${PAD.l}" y="${Hpx-8}" ${F} font-size="10" fill="#5a574f">Existing ground — dashed · Proposed invert — solid · Cut hatched</text>`);
+  o.push(`<line x1="${PAD.l}" y1="${by}" x2="${PAD.l}" y2="${by+4*bh}" stroke="#000" stroke-width="1.2"/>`);
+  o.push(`<text x="${PAD.l}" y="${Hpx-14}" ${F} font-size="${pt(8)}" fill="#5a574f">Existing ground — dashed · Proposed invert — solid · Cut hatched · percentages are bed fall along the channel</text>`);
   o.push(`</svg>`);
   return o.join('');
 }
@@ -2812,29 +3000,38 @@ function dDetails(blockName, spacing){
     <marker id="xar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#000"/></marker>
     <marker id="xal" markerWidth="9" markerHeight="9" refX="0" refY="3" orient="auto"><path d="M8,0 L0,3 L8,6 Z" fill="#000"/></marker>
   </defs>`;
-  const frame=(w,h,title,body)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" style="background:#fff;border-radius:8px">
+  // The frame reserves three bands — drawing, notes, title strip — and sizes
+  // itself to fit them. Previously the title strip was pinned 30 px off a
+  // fixed 290 px bottom and the notes were written at 248–275, so the strip
+  // printed straight through the note text on all four details.
+  const frame=(w,bodyH,title,body,notes=[])=>{
+    const n0=bodyH+20, h=n0+notes.length*14+34;
+    const ty=h-30;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" style="background:#fff;border-radius:8px">
     ${DEFS}${body}
-    <rect x="10" y="${h-30}" width="${w-20}" height="22" fill="none" stroke="#000" stroke-width="1"/>
-    <text x="18" y="${h-14}" ${F} font-size="11" font-weight="700">${title}</text></svg>`;
+    ${notes.map((t,i)=>`<text x="30" y="${n0+i*14}" ${F} font-size="10" fill="#5a574f">${t}</text>`).join('')}
+    <rect x="10" y="${ty}" width="${w-20}" height="22" fill="none" stroke="#000" stroke-width="1"/>
+    <text x="18" y="${ty+15}" ${F} font-size="11" font-weight="700">${title}</text></svg>`;
+  };
 
   // 1 — anchor
-  const d1=frame(460,290,'DETAIL 1 — ANCHOR',`
+  const d1=frame(460,268,'DETAIL 1 — ANCHOR',`
     <path d="M30,90 L430,90" stroke="#8d8a80" stroke-width="1" stroke-dasharray="4 4"/>
     <rect x="30" y="92" width="400" height="16" fill="#e8e6e0" stroke="#111" stroke-width="1.6"/>
     <path d="M30,108 L430,108" stroke="#1b5e33" stroke-width="1.5" stroke-dasharray="6 4"/>
-    <text x="436" y="104" ${F} font-size="9.5" fill="#1b5e33" text-anchor="end" transform="translate(0,22)">geotextile</text>
+    <text x="430" y="126" ${F} font-size="9.5" fill="#1b5e33" text-anchor="end">geotextile</text>
     <line x1="230" y1="92" x2="268" y2="250" stroke="#97231f" stroke-width="2.4"/>
     <path d="M258,246 L286,254 L262,264 Z" fill="#97231f"/>
     <line x1="230" y1="92" x2="230" y2="250" stroke="#111" stroke-width="0.8" stroke-dasharray="3 3"/>
     <path d="M230,170 A80,80 0 0,0 248,172" fill="none" stroke="#111" stroke-width="0.9"/>
-    <text x="252" y="168" ${F} font-size="10">15° off vertical, into the face</text>
-    <line x1="400" y1="92" x2="400" y2="250" stroke="#000" stroke-width="1" marker-start="url(#xal)" marker-end="url(#xar)"/>
-    <text x="394" y="175" ${F} font-size="10.5" font-weight="600" text-anchor="end">1.20 m min</text>
-    <text x="30" y="275" ${F} font-size="10" fill="#5a574f">Duckbill™ or approved equivalent, driven to undisturbed soil. ${blockName} mat over geotextile.</text>
-    <text x="30" y="78" ${F} font-size="10" fill="#5a574f">Anchors at ${spacing.toFixed(2)} m centres both directions</text>`);
+    <text x="254" y="162" ${F} font-size="10">15° off vertical, into the face</text>
+    <line x1="408" y1="92" x2="408" y2="250" stroke="#000" stroke-width="1" marker-start="url(#xal)" marker-end="url(#xar)"/>
+    <text x="403" y="171" ${F} font-size="10.5" font-weight="600" text-anchor="middle" transform="rotate(-90 403 171)">1.20 m min</text>
+    <text x="30" y="78" ${F} font-size="10" fill="#5a574f">Anchors at ${spacing.toFixed(2)} m centres both directions</text>`,
+    [`Duckbill™ or approved equivalent, driven to undisturbed soil. ${blockName} mat over geotextile.`]);
 
   // 2 — edge anchor trench
-  const d2=frame(460,290,'DETAIL 2 — EDGE ANCHOR TRENCH',`
+  const d2=frame(460,222,'DETAIL 2 — EDGE ANCHOR TRENCH',`
     <path d="M30,110 L250,110 L250,215 L350,215 L350,110 L430,110" fill="none" stroke="#8d8a80" stroke-width="1.3"/>
     <rect x="250" y="110" width="100" height="105" fill="#efede7" stroke="#111" stroke-width="1.2"/>
     <text x="300" y="168" ${F} font-size="10" text-anchor="middle">compacted</text>
@@ -2846,12 +3043,12 @@ function dDetails(blockName, spacing){
     <line x1="372" y1="110" x2="372" y2="215" stroke="#000" stroke-width="1" marker-start="url(#xal)" marker-end="url(#xar)"/>
     <text x="378" y="166" ${F} font-size="10.5" font-weight="600">300 mm</text>
     <line x1="120" y1="96" x2="120" y2="66" stroke="#97231f" stroke-width="2"/>
-    <text x="126" y="70" ${F} font-size="10" fill="#97231f">anchors @ 600 mm c/c along the edge</text>
-    <text x="30" y="258" ${F} font-size="10" fill="#5a574f">Mat and geotextile folded into the trench and backfilled. Both banks, and at leading</text>
-    <text x="30" y="272" ${F} font-size="10" fill="#5a574f">and trailing edges of the works.</text>`);
+    <text x="126" y="70" ${F} font-size="10" fill="#97231f">anchors @ 600 mm c/c along the edge</text>`,
+    ['Mat and geotextile folded into the trench and backfilled. Both banks, and at leading',
+     'and trailing edges of the works.']);
 
   // 3 — mat placement and overlap
-  const d3=frame(460,290,'DETAIL 3 — PLACEMENT AND OVERLAP',`
+  const d3=frame(460,220,'DETAIL 3 — PLACEMENT AND OVERLAP',`
     <path d="M40,150 L420,150" stroke="#8d8a80" stroke-width="1" stroke-dasharray="4 4"/>
     <rect x="40" y="130" width="200" height="18" fill="#e8e6e0" stroke="#111" stroke-width="1.6"/>
     <rect x="212" y="112" width="208" height="18" fill="#dcd9d2" stroke="#111" stroke-width="1.6"/>
@@ -2863,12 +3060,12 @@ function dDetails(blockName, spacing){
     <path d="M138,190 L124,196 L138,202 Z" fill="#2f7da8"/>
     <text x="216" y="214" ${F} font-size="11" font-weight="700" fill="#2f7da8" text-anchor="middle">FLOW</text>
     <text x="300" y="178" ${F} font-size="10" text-anchor="middle">upstream mat</text>
-    <text x="130" y="178" ${F} font-size="10" text-anchor="middle">downstream mat</text>
-    <text x="40" y="248" ${F} font-size="10" fill="#5a574f">Place downstream first and work upstream, so flow passes over each joint and</text>
-    <text x="40" y="262" ${F} font-size="10" fill="#5a574f">never into it. On side slopes start at the toe. Never place top-down.</text>`);
+    <text x="130" y="178" ${F} font-size="10" text-anchor="middle">downstream mat</text>`,
+    ['Place downstream first and work upstream, so flow passes over each joint and',
+     'never into it. On side slopes start at the toe. Never place top-down.']);
 
   // 4 — clamping
-  const d4=frame(460,290,'DETAIL 4 — CABLE CLAMPING',`
+  const d4=frame(460,228,'DETAIL 4 — CABLE CLAMPING',`
     <rect x="60" y="70" width="150" height="150" fill="#f2f1ee" stroke="#111" stroke-width="1.6"/>
     <rect x="214" y="70" width="150" height="150" fill="#f2f1ee" stroke="#111" stroke-width="1.6"/>
     <text x="135" y="150" ${F} font-size="10.5" text-anchor="middle">mat A</text>
@@ -2877,9 +3074,9 @@ function dDetails(blockName, spacing){
     <circle cx="135" cy="68" r="5.5" fill="#97231f"/>
     <text x="372" y="106" ${F} font-size="10" fill="#97231f">3 clamps</text>
     <text x="372" y="120" ${F} font-size="10" fill="#97231f">on the long side</text>
-    <text x="135" y="56" ${F} font-size="10" fill="#97231f" text-anchor="middle">1 on the short side</text>
-    <text x="60" y="248" ${F} font-size="10" fill="#5a574f">302/304 stainless clamps only, minimum two per connection point, torqued to</text>
-    <text x="60" y="262" ${F} font-size="10" fill="#5a574f">specification. Over-tightening crushes the strand. Cable is never spliced on site.</text>`);
+    <text x="135" y="56" ${F} font-size="10" fill="#97231f" text-anchor="middle">1 on the short side</text>`,
+    ['302/304 stainless clamps only, minimum two per connection point, torqued to',
+     'specification. Over-tightening crushes the strand. Cable is never spliced on site.']);
 
   return [d1,d2,d3,d4];
 }
@@ -2894,11 +3091,34 @@ function designRender(){
 
   // Drawings are numbered as they are produced and listed in a register at
   // the end, so the output reads as a set rather than as loose figures.
+  // Printed output opens on a cover sheet. Without it the first page is the
+  // reach schedule with no indication of whose project it is — the drawings
+  // and the bill then read as loose output rather than as an issued document.
+  const N=dNarrative();
+  if(designReaches.length || levels.length>=2){
+    h+=`<div class="printonly pcover">
+      <h1>${esc(N.project)}</h1>
+      <div class="psub">Cable Concrete® articulated block revetment — design report and drawings</div>
+      <table><tbody>
+        <tr><td style="width:34%"><strong>Client</strong></td><td>${esc(N.client)}</td></tr>
+        <tr><td><strong>Location</strong></td><td>${esc(N.location)}</td></tr>
+        <tr><td><strong>Prepared by</strong></td><td>${esc(N.engineer)}, ${esc(N.firm)}</td></tr>
+        <tr><td><strong>Date</strong></td><td>${esc(N.date)}</td></tr>
+        <tr><td><strong>Status</strong></td><td>Preliminary — for review and approval by the engineer of record</td></tr>
+      </tbody></table>
+      <p style="font-size:9pt;margin-top:22px;line-height:1.6">
+        Discharge is as supplied by the engineer; no hydrology, survey or geotechnical investigation forms
+        part of this output. Block selection, quantities and the factor of safety are computed from the
+        Cable Concrete® Engineering Binder and NCMA TEK 11-12A. Rates are excluded.
+      </p>
+    </div>`;
+  }
+
   const register=[];
-  const sheet=(title,meta,svg)=>{
+  const sheet=(title,meta,svg,cls)=>{
     const no='CC-'+String(register.length+1).padStart(3,'0');
     register.push({no,title,meta});
-    return `<div class="sheetwrap"><div class="sheethead">
+    return `<div class="sheetwrap${cls?' '+cls:''}"><div class="sheethead">
       <span class="sheetno">${no}</span>
       <span class="sheettitle">${esc(title)}</span>
       <span class="sheetmeta">${esc(meta)}</span>
@@ -2946,7 +3166,7 @@ function designRender(){
     const c=r.chosen, mats=r.mats, anch=r.anchors;
     h+=`<div class="sechdr"><div class="sn">▣</div><h2 style="font-size:18px;font-weight:700;color:#fff">${esc(r.name)} — ${esc(r.ch)}</h2></div>`;
     h+=sheet(`Typical cross-section — ${r.name}`,
-             `${r.ch} · ${r.rect?'rectangular':'trapezoidal'} · ${c.bk.name}`, dSection(r));
+             `${r.ch} · ${r.rect?'rectangular':'trapezoidal'} · ${c.bk.name}`, dSection(r,N));
     if(r.fos){
       const v=dSFVerdict(r.fos.SF);
       h+=`<div class="card" style="border-color:${v.c}40;margin-bottom:12px">
@@ -3053,7 +3273,7 @@ function designRender(){
       `;
     const dtitles=['Anchor detail','Edge anchor trench','Placement and overlap','Cable clamping'];
     h+=dDetails(heaviest?heaviest.chosen.bk.name:'Cable Concrete®', isFinite(sp)?sp:2.44)
-        .map((g,i)=>sheet(dtitles[i],'Standard detail · not to scale',g)).join('');
+        .map((g,i)=>sheet(dtitles[i],'Standard detail · not to scale',g,'sheet-sm')).join('');
   }
 
   if(register.length){
@@ -3073,7 +3293,12 @@ function designRender(){
     <button class="bp no-print" onclick="downloadDesignDocx()" style="font-size:15.5px">📄 Download report (.docx)</button>
     <button class="bs no-print" onclick="window.print()" style="font-size:15px">🖨 Print drawings / Save as PDF</button>
     <button class="bs no-print" onclick="requestDesignPack()" style="font-size:15px">📨 Request full document pack</button>
-  </div>`;
+  </div>
+  <p class="no-print" style="font-size:13px;color:#c3cedd;line-height:1.6;margin:-18px 0 30px">
+    When printing, turn <strong style="color:#e3eaf4">Headers and footers off</strong> and
+    <strong style="color:#e3eaf4">Background graphics off</strong> in the browser's print dialog —
+    the sheets carry their own title blocks and are set for black on white.
+  </p>`;
   out.innerHTML=h;
 }
 
