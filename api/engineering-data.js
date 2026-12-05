@@ -48,14 +48,41 @@ const B = {
 // independently: 238 blocks on an 11.90 m2 mat is a 500 cm2 cell, and a
 // 190.5 mm hexagonal top face covers 314 cm2 of it, leaving 37.2% open against
 // the binder's stated "+/- 40% opening". Two separate figures agreeing.
+// CRITICAL SHEAR IS NOT THE SAME AS THE PUBLISHED "sh" VALUE — read this
+// before wiring the NCMA factor of safety to these numbers.
+//
+// The sh figures below (182 / 325 / 390 / 625 N/m2) are PERMISSIBLE design
+// shear. They cannot be the critical shear the moment balance needs: 325 N/m2
+// is 6.8 lb/ft2, while St Anthony Falls held full-size CC 35 intact at
+// 38.5 lb/ft2 (1,843 N/m2) without inducing failure — 5.7 times higher.
+//
+// Feeding a permissible value to safetyFactor() as tau_c inflates the
+// stability number eta_0 = tau_des/tau_c by the same factor and collapses the
+// result. On a 9/14 x 1.2 m reach at 2.1% it reads SF 0.67 for CC 35 where
+// eta_0 on a properly critical value would be around 0.09, comparable to the
+// 0.0987 of the TEK worked example.
+//
+// What we do not have is a defensible tau_c per block. SAFL reports "stable
+// at" rather than failure values (38.5 lb/ft2 for CC 35, 34.9 for CC 45 OS,
+// nothing for CC G2 or CC 70), and TEK notes that where a flume cannot fail a
+// system, manufacturers extrapolate. IECS hold the figures: the binder says
+// they are "pre-loaded into I.E.C.S's proprietary computer program for
+// calculating the Factor of Safety".
+//
+// Until those arrive, tauCrit stays null and the factor of safety must not be
+// run for these blocks. The velocity-and-shear screen is unaffected: it is
+// built on the permissible values and is correct with them.
 const BLOCK_GEOM = {
-  CCG2: { shape: 'hex',    topMM: 190.5,  botMM: 228.6, acrossFlats: true, blocksPerMat: 238 },
-  // blocksPerMat for the square range is not yet confirmed by IECS. Without
-  // it there is no per-block weight, so the factor of safety cannot run for
-  // these three; the velocity-and-shear screen still can.
-  CC35: { shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: null },
-  CC45: { shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: null },
-  CC70: { shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: null },
+  CCG2: { tauCrit: null, shape: 'hex',    topMM: 190.5,  botMM: 228.6, acrossFlats: true, blocksPerMat: 238 },
+  // 72 per mat across the square range, confirmed by IECS Africa. The figure
+  // is self-corroborating: 72 blocks on a 2.44 x 4.88 m mat is a 406.7 mm
+  // pitch, which is exactly 6 across by 12 along and leaves a 13.0 mm joint
+  // against the 393.70 mm block bottom. The resulting block weights come to
+  // 91-96% of a solid frustum of the same dimensions, which is about what
+  // chamfers and cast-in cable voids should cost.
+  CC35: { tauCrit: null, shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: 72 },
+  CC45: { tauCrit: null, shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: 72 },
+  CC70: { tauCrit: null, shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: 72 },
 };
 
 const MILD = [
