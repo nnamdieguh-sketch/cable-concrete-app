@@ -1864,7 +1864,7 @@ function buildResults(){
   <h3 style="font-size:15px;font-weight:700;color:#fff;margin-bottom:14px">Step-by-Step Installation Sequence</h3>
   ${[
     ["1","Site Preparation","Clear all vegetation, debris, and loose material from the channel bed and side slopes. Compact the subgrade to achieve uniform bearing. All rills, gullies, and voids must be filled and compacted before geotextile placement. Check for any subsurface drainage issues — address before proceeding."],
-    ["2","Geotextile Filter Placement","Install non-woven polypropylene geotextile (minimum 6.1 oz/yd²) across the full channel profile — bed and both slopes. Overlap adjacent sheets by a minimum of 600mm (2 ft). Secure edges with staples or pins at 1m centres. The geotextile prevents subgrade piping and is critical to long-term system performance — never omit or substitute."],
+    ["2","Geotextile Filter — Attached in Manufacture","The non-woven geotextile is bonded to the base of the Cable Concrete® mat during manufacture and is placed with it. Do not lay a separate filter layer unless the design specifically calls for one. Before placing, check that the fabric is intact across the full mat, that it has not been torn in transit or handling, and that no edge has pulled away from the blocks. Set any damaged mat aside and report it to IECS Africa. The geotextile prevents subgrade piping and is critical to long-term performance — a mat with compromised fabric must not be installed."],
     ["3","Cable & Rope Inspection","Before placement, inspect all cable on every mat. Verify the correct cable grade for the block type (see specification table above). Check for kinks, broken strands, or factory splices. Any mat with compromised cable must be set aside and reported to IECS Africa — do not install."],
     ["4","Mat Placement Sequence","Begin at the downstream end and work upstream. Each upstream mat must overlap the top edge of the downstream mat by a minimum of 150mm. On side slopes, start at the toe (channel invert) and work up the slope. Never place mats top-down — flow will lift the leading edge."],
     ["5","Mat Orientation","Roll mats parallel to the channel flow direction. The cable direction (long axis of blocks) must run perpendicular to flow. This orientation presents the block faces to the flow and locks the mats against hydrodynamic lift. Incorrect orientation can reduce allowable velocity by up to 40%."],
@@ -2550,7 +2550,7 @@ function dNarrative(){
     ],
     install:[
       'Clear and trim the channel formation; compact the subgrade to uniform bearing and fill all voids.',
-      'Lay non-woven polypropylene geotextile, minimum 6.1 oz/yd², lapped 600 mm and pinned at 1 m centres across bed and both slopes.',
+      'No separate filter layer is laid: the non-woven geotextile is attached to the base of the mat in manufacture and is placed with it. Keep the subgrade clean and true so the fabric beds evenly, and protect it from traffic and from sunlight before placing.',
       'Place mats from the downstream end working upstream, each upstream mat lapping the one below by at least 150 mm; on side slopes start at the toe.',
       'Orient mats with the cable long axis perpendicular to flow.',
       'Drive anchors to undisturbed soil, 1.2 m minimum, at 15° into the slope face, to the spacing scheduled.',
@@ -2609,9 +2609,9 @@ function downloadDesignDocx(){
   b+=_tbl([900,5400,800,1100,900],['Item','Description','Unit','Quantity','Rate'],[
     ['A1','Clear and trim channel formation','m²',n2(sum(r=>r.area)),''],
     ['A2','Excavate to formation and compact subgrade','m³',n2(sum(r=>r.area*0.15)),''],
-    ['B1','Supply and lay non-woven geotextile, 6.1 oz/yd², 600 mm laps','m²',n2(sum(r=>r.area*1.10)),''],
-    ['B2','Supply and install Cable Concrete® mats','m²',n2(sum(r=>r.area)),''],
-    ['B3','— mats delivered, 2.44 × 4.88 m','no.',n2(sum(r=>r.mats)),''],
+    ['B1','Supply and install Cable Concrete® mats with factory-attached geotextile','m²',n2(sum(r=>r.area)),''],
+    ['B2','— mats delivered, 2.44 × 4.88 m','no.',n2(sum(r=>r.mats)),''],
+    ['B3','— non-woven geotextile, attached to the mat base in manufacture','incl.','',''],
     ['C1','Supply and drive anchors to undisturbed soil','no.',n2(sum(r=>r.anchors)),''],
     ['C2','Stainless steel cable clamps','no.',n2(sum(r=>r.mats*4)),''],
     ['C3','Edge anchor trench 300 × 300 mm, both banks','m',n2(sum(r=>2*r.L)),''],
@@ -3033,7 +3033,7 @@ function dSection(r, meta){
   krow(0,'#111','',`Cable Concrete® ${r.chosen.bk.name} articulated block mat — ${Math.round(r.chosen.bk.t*1000)} mm`);
   krow(1,null,'',`Units ${(botW_b*1000).toFixed(1)} mm base / ${(topW_b*1000).toFixed(1)} mm top at `
     +`${(pitch*1000).toFixed(1)} mm centres; heavy lines are the 2.44 m mat joints`);
-  krow(2,'#1b5e33','10 6','Non-woven geotextile, min 6.1 oz/yd², laps 600 mm');
+  krow(2,'#1b5e33','10 6','Non-woven geotextile, attached to the base of the mat in manufacture');
   krow(3,'#97231f','',`Anchors at ${r.spacing.toFixed(2)} m centres both ways, 1.2 m min, 15° into the face`);
 
   // Title block: full width at the foot, ruled into three columns.
@@ -3562,9 +3562,9 @@ function designRender(){
     }
     h+=`<div class="twrap" style="margin-bottom:8px"><table><thead><tr><th>Item</th><th>Description</th><th>Unit</th><th>Quantity</th></tr></thead><tbody>
       <tr><td class="hi">1.01</td><td>Excavation to formation and trim to profile</td><td>m³</td><td>${n2(r.area*0.15)}</td></tr>
-      <tr><td class="hi">1.02</td><td>Supply and lay non-woven geotextile, min 6.1 oz/yd², 600 mm laps</td><td>m²</td><td>${n2(r.area*1.10)}</td></tr>
-      <tr><td class="hi">1.03</td><td>Supply and install Cable Concrete® ${c.bk.name} mats</td><td>m²</td><td>${n2(r.area)}</td></tr>
-      <tr><td class="hi">1.04</td><td>— mats delivered, ${r.across} across × ${r.along} along the reach</td><td>no.</td><td>${n2(mats)}</td></tr>
+      <tr><td class="hi">1.02</td><td>Supply and install Cable Concrete® ${c.bk.name} mats with factory-attached geotextile</td><td>m²</td><td>${n2(r.area)}</td></tr>
+      <tr><td class="hi">1.03</td><td>— mats delivered, ${r.across} across × ${r.along} along the reach</td><td>no.</td><td>${n2(mats)}</td></tr>
+      <tr><td class="hi">1.04</td><td>— non-woven geotextile, attached to the mat base in manufacture</td><td>incl.</td><td>—</td></tr>
       <tr><td class="hi">1.05</td><td>Duckbill™ or approved anchors, ${anchorsPerMat(r.spacing)} per mat on the ${r.spacing.toFixed(2)} m grid</td><td>no.</td><td>${n2(anch)}</td></tr>
       <tr><td class="hi">1.06</td><td>302/304 stainless cable clamps</td><td>no.</td><td>${n2(mats*4)}</td></tr>
       <tr><td class="hi">1.07</td><td>Edge anchor trench 300 × 300 mm, both banks</td><td>m</td><td>${n2(2*r.L)}</td></tr>
@@ -3572,7 +3572,7 @@ function designRender(){
       <tr><td class="hi">1.09</td><td>Topsoil to block openings</td><td>m³</td><td>${n2(r.area*0.20*c.bk.t)}</td></tr>
       <tr><td class="hi">1.10</td><td>Grass seeding and straw mulch at 1–2 t/ha</td><td>m²</td><td>${n2(r.area)}</td></tr>
     </tbody></table></div>
-    <p style="font-size:13.5px;color:#c3cedd;line-height:1.6;margin-bottom:18px">Quantities to top of section including ${r.fb.toFixed(1)} m freeboard; lined perimeter ${r.P.toFixed(2)} m. Area is the pay quantity; the mat count is the delivery count, taken from the ${r.across} × ${r.along} grid, so a part-mat at an edge still counts as a mat. Rates excluded — to be priced by the engineer or quantity surveyor.</p>`;
+    <p style="font-size:13.5px;color:#c3cedd;line-height:1.6;margin-bottom:18px">Quantities to top of section including ${r.fb.toFixed(1)} m freeboard; lined perimeter ${r.P.toFixed(2)} m. Area is the pay quantity; the mat count is the delivery count, taken from the ${r.across} × ${r.along} grid, so a part-mat at an edge still counts as a mat. The geotextile is attached to the mat in manufacture and is not measured separately. Rates excluded — to be priced by the engineer or quantity surveyor.</p>`;
   }
 
   // ── BILL OF ENGINEERING MEASUREMENT AND EVALUATION ─────────────────────
@@ -3588,10 +3588,10 @@ function designRender(){
         ['A1','Clear site of vegetation, debris and loose material; trim channel formation to the profiles shown on the drawings','m²',sum(r=>r.area)],
         ['A2','Excavate to formation level and compact subgrade to uniform bearing; fill and compact all rills, gullies and voids','m³',sum(r=>r.area*0.15)],
       ]],
-      ['B','FILTER AND LINING',[
-        ['B1','Supply and lay non-woven polypropylene geotextile, minimum 6.1 oz/yd², laps 600 mm, pinned at 1 m centres','m²',sum(r=>r.area*1.10)],
-        ['B2','Supply and install Cable Concrete® articulated block mats, including transport, offloading and placement to the sections shown','m²',sum(r=>r.area)],
-        ['B3','— mats delivered, 2.44 × 4.88 m','no.',sum(r=>r.mats)],
+      ['B','LINING AND FILTER',[
+        ['B1','Supply and install Cable Concrete® articulated block mats with factory-attached non-woven geotextile, including transport, offloading and placement to the sections shown','m²',sum(r=>r.area)],
+        ['B2','— mats delivered, 2.44 × 4.88 m','no.',sum(r=>r.mats)],
+        ['B3','— non-woven geotextile, 7 oz/yd² minimum, attached to the base of the mat during manufacture. No separate filter layer is laid, lapped or pinned','incl.',null],
       ]],
       ['C','ANCHORAGE AND JOINTING',[
         ['C1','Supply and drive Duckbill™ or approved equal anchors to undisturbed soil, 1.2 m minimum, at 15° into the slope face','no.',sum(r=>r.anchors)],
@@ -3614,7 +3614,7 @@ function designRender(){
       h+=`<div class="twrap" style="margin-bottom:6px"><table>
         <thead><tr><th style="width:62px">Item</th><th>${code} — ${title}</th><th style="width:62px">Unit</th><th style="width:96px">Quantity</th><th style="width:86px">Rate</th><th style="width:100px">Amount</th></tr></thead><tbody>`;
       for(const [it,desc,unit,qty] of rows)
-        h+=`<tr><td class="hi">${it}</td><td style="font-family:inherit">${desc}</td><td>${unit}</td><td>${n2(qty)}</td><td></td><td></td></tr>`;
+        h+=`<tr><td class="hi">${it}</td><td style="font-family:inherit">${desc}</td><td>${unit}</td><td>${qty==null?'—':n2(qty)}</td><td></td><td></td></tr>`;
       h+=`</tbody></table></div>`;
     }
     h+=`<div class="twrap" style="margin-bottom:20px"><table>
