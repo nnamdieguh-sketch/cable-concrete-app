@@ -98,10 +98,17 @@ export function safetyFactor(o){
   // TEK: "The equations cannot be solved for θ1 = 0 (division by 0); therefore
   // a negligible side slope must be entered." A vertical wall is likewise not
   // a case this method covers.
+  //
+  // Substituting a negligible slope is not enough on its own. a_θ is
+  // sqrt(cos²θ1 - sin²θ0), so as the face approaches vertical cos θ1 goes to
+  // zero and the radicand turns negative for any bed slope at all — the
+  // substitution then yields NaN rather than an answer, and NaN propagates
+  // silently into a drawing. The geometry is outside the method, so say so.
   const Zeff = (!isFinite(Z) || Z <= 0) ? 1e-6 : Z;
 
   const th0 = Math.atan(S0);        // bed slope angle
   const th1 = Math.atan(1/Zeff);    // side slope angle
+  if (Math.cos(th1)**2 <= Math.sin(th0)**2) return null;
 
   // Moment arms. Derived from the unit's dimensions by the TEK relations
   // unless the manufacturer publishes their own, which override: IECS Table 2

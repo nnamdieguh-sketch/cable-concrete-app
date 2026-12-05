@@ -905,7 +905,7 @@ const BMETA={
   CC45:{name:"CC 45",c:"#f59e0b"},
   CC70:{name:"CC 70",c:"#f87171"},
 };
-let B=null, MILD=null, STEEP=null, MN=null, SAFL35=null, SAFL45=null, ANCHORS=null, COMPS=null, PRICING=null, IECSB=null, IECST=null;
+let B=null, MILD=null, STEEP=null, MN=null, SAFL35=null, SAFL45=null, ANCHORS=null, COMPS=null, PRICING=null, IECSB=null, IECST=null, GEOM=null;
 
 // Single-flight async loader for the proprietary engineering tables. Triggered
 // when the user reaches the contact form so the data is usually ready by the
@@ -917,7 +917,7 @@ function loadEngineeringData(){
   if(_engDataPromise) return _engDataPromise;
   _engDataPromise=fetch('/api/engineering-data',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
     .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-    .then(d=>{B=d.B;MILD=d.MILD;STEEP=d.STEEP;MN=d.MN;SAFL35=d.SAFL35;SAFL45=d.SAFL45;ANCHORS=d.ANCHORS;COMPS=d.COMPS;PRICING=d.PRICING||null;IECSB=d.IECS_BLOCK||null;IECST=d.IECS_TAU_C||null;})
+    .then(d=>{B=d.B;MILD=d.MILD;STEEP=d.STEEP;MN=d.MN;SAFL35=d.SAFL35;SAFL45=d.SAFL45;ANCHORS=d.ANCHORS;COMPS=d.COMPS;PRICING=d.PRICING||null;IECSB=d.IECS_BLOCK||null;IECST=d.IECS_TAU_C||null;GEOM=d.BLOCK_GEOM||null;})
     .catch(e=>{_engDataPromise=null;throw e;});
   return _engDataPromise;
 }
@@ -2324,6 +2324,50 @@ const GAMMA_W = 9810;                       // N/m3
 //   2.44 m (mat width)       2   per mat
 //   1.22 m (half mat width)  8   per mat
 const MAT_W = 2.44, MAT_L = 4.88, MAT_A = 11.90;
+
+/**
+ * Centre-to-centre spacing of one block, in metres, taken from the mat module
+ * rather than guessed: the units tile the 2.44 x 4.88 m mat, so for a square
+ * unit the pitch is sqrt(mat area / blocks per mat). CC 35 has 72 to a mat,
+ * which gives 0.407 m — 6 across by 12 along, matching the binder's 292 mm
+ * top face on a 394 mm base. Used to draw the lining as the articulated mat
+ * it is instead of as a plain band.
+ */
+function dBlockPitch(id){
+  const n = GEOM && GEOM[id] && GEOM[id].blocksPerMat;
+  return n ? Math.sqrt(MAT_A/n) : 0.41;
+}
+
+/**
+ * Offset an open polyline by `d` perpendicular to each segment, mitred at the
+ * corners. Used to give the lining a constant thickness round the section:
+ * offsetting every point straight down instead, as the first version did,
+ * shears the mat on the banks so the blocks come out as parallelograms.
+ * Points are [x, level] in metres, and both axes share a scale, so a
+ * perpendicular here is a perpendicular on the sheet.
+ */
+function dOffset(pts, d){
+  const segs=[];
+  for(let i=0;i<pts.length-1;i++){
+    const [ax,al]=pts[i], [bx,bl]=pts[i+1];
+    const dx=bx-ax, dl=bl-al, L=Math.hypot(dx,dl);
+    if(L<1e-9) continue;
+    const nx=(dl/L)*d, nl=(-dx/L)*d;
+    segs.push([[ax+nx,al+nl],[bx+nx,bl+nl]]);
+  }
+  if(!segs.length) return pts.slice();
+  const cross=(s1,s2)=>{
+    const [[x1,y1],[x2,y2]]=s1, [[x3,y3],[x4,y4]]=s2;
+    const den=(x2-x1)*(y4-y3)-(y2-y1)*(x4-x3);
+    if(Math.abs(den)<1e-12) return null;                    // parallel: no mitre
+    const u=((x3-x1)*(y4-y3)-(y3-y1)*(x4-x3))/den;
+    return [x1+u*(x2-x1), y1+u*(y2-y1)];
+  };
+  const out=[segs[0][0]];
+  for(let i=0;i<segs.length-1;i++) out.push(cross(segs[i],segs[i+1])||segs[i][1]);
+  out.push(segs[segs.length-1][1]);
+  return out;
+}
 const anchorsPerMat = sp => (MAT_W/sp) * (MAT_L/sp);
 let designReaches = [];
 
@@ -2531,6 +2575,10 @@ function downloadDesignDocx(){
   for(const r of carried){
     if(r.fos) b+=_p(`${r.name}: FoS ${r.fos.SF.toFixed(2)} on ${r.chosen.bk.name}, critical shear `
       +`${Math.round(r.fos.tauC)} Pa, η₀ ${r.fos.n0.toFixed(3)}, ΔZ ${(r.dZ*1000).toFixed(1)} mm.`,{after:60});
+    else if(r.rect) b+=_p(`${r.name}: no factor of safety. The section has vertical sides, and the TEK `
+      +`moment balance is undefined as the face approaches vertical — a mat on a vertical wall is carried `
+      +`by the cables and anchorage, which this method credits at zero. The velocity and shear screen `
+      +`governs; the wall anchorage is to be designed explicitly.`,{after:60});
     else b+=_p(`${r.name}: no factor of safety. ${r.chosen.bk.name} is a paving material and IECS `
       +`publish no stability data for it; the velocity and shear screen is the appropriate check.`,{after:60});
   }
@@ -2697,6 +2745,12 @@ function dFoS(blockId, tauDes, V, S, Z, dZ){
   // instead where alignment is uncertain, which is a harsher reading.
   const bu=2*l2;
   const th0=Math.atan(S), th1=Math.atan(1/(Z>0?Z:1e-6));
+  // a_theta is sqrt(cos^2(th1) - sin^2(th0)). As the face approaches vertical
+  // cos(th1) goes to zero and the radicand turns negative at any bed slope, so
+  // substituting a negligible side slope returns NaN rather than an answer —
+  // and NaN travels straight onto the drawing. A vertical-sided section is
+  // outside this method, so report no factor of safety instead of a number.
+  if(Math.pow(Math.cos(th1),2) <= Math.pow(Math.sin(th0),2)) return null;
   const aTh=Math.sqrt(Math.pow(Math.cos(th1),2)-Math.pow(Math.sin(th0),2));
   const th=Math.atan(Math.tan(th0)/Math.tan(th1));
   const n0=tauDes/tauC, r43=l4/l3, r21=l2/l1, root=Math.sqrt(1-aTh*aTh);
@@ -2719,6 +2773,19 @@ function dSFVerdict(SF){
 function designClear(){
   designReaches=[]; document.getElementById('d-out').innerHTML='';
   document.getElementById('d-msg').textContent='';
+}
+
+/**
+ * Drop one reach. A scheme is usually several channels or several reaches of
+ * one channel, entered in turn; mistyping the fifth of eight should not mean
+ * clearing all eight and starting again.
+ */
+function designRemove(i){
+  if(i<0 || i>=designReaches.length) return;
+  const gone=designReaches.splice(i,1)[0];
+  const msg=document.getElementById('d-msg');
+  msg.textContent=`Removed ${gone.name}.`; msg.style.color='#9aa9bd';
+  designRender();
 }
 
 function designAddReach(){
@@ -2774,7 +2841,12 @@ function designAddReach(){
     ch:`${g('d-ch1')} – ${g('d-ch2')}`, L, b, top:rect?b:top, h, z, S, Q, rect,
     fb, H, P, area, spacing, across, along, mats, anchors, chosen, trial, steep
   });
-  say(chosen ? `Added — ${chosen.bk.name} at FoS ${chosen.sel.margin.toFixed(2)}.` : 'Added — no standard block carries this reach; see the note.', chosen?'#86efac':'#fbbf24');
+  say(chosen ? `Added — ${chosen.bk.name} at margin ${chosen.sel.margin.toFixed(2)}. Enter the next reach, or print.`
+             : 'Added — no standard block carries this reach; see the note.', chosen?'#86efac':'#fbbf24');
+  // Step the reach name on, so adding the next channel does not silently
+  // reuse the last one's ID. Only touches a trailing number.
+  const nf=document.getElementById('d-name');
+  nf.value=String(nf.value||'').replace(/(\d+)(\D*)$/, (m,d,tail)=>String(+d+1)+tail);
   designRender();
 }
 
@@ -2795,12 +2867,16 @@ function dSection(r, meta){
   // PAD.b has to hold two stacked dimension lines clear of the lining above
   // and the title block below; BAND sits 158 units under the invert whatever
   // the section depth, so the clearances below are fixed, not incidental.
-  const W=1180, PAD={l:180,r:236,t:118,b:170+TB};
+  const W=1180, PAD={l:180,r:236,t:150,b:170+TB};
   const halfTop=r.b/2 + r.z*r.H, topW=r.b + 2*r.z*r.H;
   const s=(W-PAD.l-PAD.r)/(topW+3);
   const Hpx=r.H*s+PAD.t+PAD.b, cx=W/2;
   const X=m=>cx+m*s, Y=m=>PAD.t+(r.H-m)*s;
-  const t=Math.max(r.chosen.bk.t*6,0.10), y=r.chosen.y, o=[];
+  // Drawn lining thickness. A fixed multiple of the real thickness reads well
+  // on a wide shallow channel and swallows a narrow one — 0.73 m of exaggerated
+  // mat against a 4 m bed. Exaggerate to a constant on the paper instead: about
+  // 2.5 mm whatever the section, and never thinner than the block actually is.
+  const t=Math.max(r.chosen.bk.t, 17/s), y=r.chosen.y, o=[];
   const F='font-family="Arial,Helvetica,sans-serif"';
   o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Hpx}" width="100%" style="background:#fff;border-radius:8px">`);
   o.push(`<defs><marker id="dar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#000"/></marker>
@@ -2812,16 +2888,60 @@ function dSection(r, meta){
   o.push(`<path d="M${X(-(r.b/2+r.z*y))},${Y(y)} L${X(-r.b/2)},${Y(0)} L${X(r.b/2)},${Y(0)} L${X(r.b/2+r.z*y)},${Y(y)} Z" fill="url(#dw)"/>`);
   o.push(`<line x1="${X(-(r.b/2+r.z*y))}" y1="${Y(y)}" x2="${X(r.b/2+r.z*y)}" y2="${Y(y)}" stroke="#2f7da8" stroke-width="1.5"/>`);
   o.push(`<text x="${X(r.b/2+r.z*y)-10}" y="${Y(y)-9}" ${F} font-size="${pt(8)}" fill="#2f7da8" text-anchor="end">DWL ${y.toFixed(2)} m</text>`);
-  o.push(`<path d="M${X(-halfTop)},${Y(r.H)} L${X(-r.b/2)},${Y(0)} L${X(r.b/2)},${Y(0)} L${X(halfTop)},${Y(r.H)}" fill="none" stroke="#111" stroke-width="2.4"/>`);
-  o.push(`<path d="M${X(-halfTop-t*r.z)},${Y(r.H-t)} L${X(-r.b/2-t*r.z)},${Y(-t)} L${X(r.b/2+t*r.z)},${Y(-t)} L${X(halfTop+t*r.z)},${Y(r.H-t)}" fill="none" stroke="#111" stroke-width="1.3"/>`);
-  o.push(`<path d="M${X(-halfTop-t*r.z-0.1*r.z)},${Y(r.H-t-0.1)} L${X(-r.b/2-t*r.z-0.1*r.z)},${Y(-t-0.1)} L${X(r.b/2+t*r.z+0.1*r.z)},${Y(-t-0.1)} L${X(halfTop+t*r.z+0.1*r.z)},${Y(r.H-t-0.1)}" fill="none" stroke="#1b5e33" stroke-width="1.4" stroke-dasharray="6 4"/>`);
-  for(let x=-r.b/2;x<=r.b/2+1e-6;x+=r.b/12) o.push(`<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(-t)}" stroke="#111" stroke-width="0.6"/>`);
+  // ── The lining ────────────────────────────────────────────────────────────
+  // Drawn as the articulated mat it is, over the whole wetted perimeter. The
+  // first version put block joints on the bed only and left the banks as two
+  // bare parallel lines, so the section read as a plain concrete channel with
+  // a textured invert — which is not what is being specified.
+  // Metres across and metres up are the same number of units here, so a
+  // perpendicular in channel coordinates is a perpendicular on the page.
+  const surf = r.rect ? [[-r.b/2,r.H],[-r.b/2,0],[r.b/2,0],[r.b/2,r.H]]
+                      : [[-halfTop,r.H],[-r.b/2,0],[r.b/2,0],[halfTop,r.H]];
+  const pl=a=>a.map(([x,l])=>`${X(x)},${Y(l)}`).join(' L');
+  const base=dOffset(surf,t), geo=dOffset(surf,t+0.10);
+  o.push(`<path d="M${pl(surf)} L${pl(base.slice().reverse())} Z" fill="#e8e6e0" stroke="none"/>`);
+
+  // Joints, stepped by true arc length along the perimeter and struck
+  // perpendicular to the face, so the units come out the same size and the
+  // same shape on the banks as on the bed.
+  const walk=(step,phase,cb)=>{
+    let run=0;
+    for(let i=0;i<surf.length-1;i++){
+      const [ax,al]=surf[i], [bx,bl]=surf[i+1];
+      const dx=bx-ax, dl=bl-al, seg=Math.hypot(dx,dl);
+      if(seg<1e-9) continue;
+      const nx=dl/seg, nl=-dx/seg;
+      for(let d=Math.ceil((run-phase)/step)*step+phase-run; d<seg-1e-9; d+=step){
+        if(run+d<1e-9) continue;
+        const f=d/seg;
+        cb(ax+dx*f, al+dl*f, nx, nl);
+      }
+      run+=seg;
+    }
+  };
+  const tick=(w,col)=>(jx,jl,nx,nl)=>o.push(`<line x1="${X(jx)}" y1="${Y(jl)}" `
+    +`x2="${X(jx+nx*t)}" y2="${Y(jl+nl*t)}" stroke="${col}" stroke-width="${w}"/>`);
+  const pitch=dBlockPitch(r.chosen.bk.id);
+  walk(pitch,0,tick(0.55,'#6f6a60'));
+  // Mat joints every 2.44 m of perimeter — where one mat is clamped to the
+  // next, and what sets the anchor grid.
+  walk(MAT_W,0,tick(1.6,'#111'));
+
+  o.push(`<path d="M${pl(surf)}" fill="none" stroke="#111" stroke-width="2.4"/>`);
+  o.push(`<path d="M${pl(base)}" fill="none" stroke="#111" stroke-width="1.3"/>`);
+  o.push(`<path d="M${pl(geo)}" fill="none" stroke="#1b5e33" stroke-width="1.4" stroke-dasharray="6 4"/>`);
   for(const sg of [-1,1]) o.push(`<rect x="${X(sg*(halfTop+0.15)-0.15)}" y="${Y(r.H)}" width="${0.3*s}" height="${0.3*s}" fill="none" stroke="#111" stroke-width="1.3"/>`);
-  for(let x=-halfTop+r.spacing/2;x<halfTop;x+=r.spacing){
-    const lev=Math.abs(x)<=r.b/2?0:Math.min(r.H,((Math.abs(x)-r.b/2)/(r.z*r.H||1))*r.H);
-    o.push(`<line x1="${X(x)}" y1="${Y(lev-t)}" x2="${X(x)}" y2="${Y(lev-t-0.5)}" stroke="#97231f" stroke-width="1.4"/>`);
-    o.push(`<path d="M${X(x)-4},${Y(lev-t-0.5)} L${X(x)+4},${Y(lev-t-0.5)} L${X(x)},${Y(lev-t-0.7)} Z" fill="#97231f"/>`);
-  }
+  // Anchors on the same perimeter walk as the mats, half a bay off the mat
+  // joints, driven perpendicular to the face rather than straight down.
+  walk(r.spacing,r.spacing/2,(ax2,al,nx,nl)=>{
+    const g0=t+0.10, g1=t+0.10+30/s;               // 30 units of shank, any scale
+    const hx=X(ax2+nx*g0), hy=Y(al+nl*g0);
+    const ex=X(ax2+nx*g1), ey=Y(al+nl*g1);
+    const ux=(ex-hx), uy=(ey-hy), ul=Math.hypot(ux,uy)||1;
+    o.push(`<line x1="${hx}" y1="${hy}" x2="${ex}" y2="${ey}" stroke="#97231f" stroke-width="1.4"/>`);
+    o.push(`<path d="M${ex+(-uy/ul)*4},${ey+(ux/ul)*4} L${ex-(-uy/ul)*4},${ey-(ux/ul)*4} `
+      +`L${ex+(ux/ul)*8},${ey+(uy/ul)*8} Z" fill="#97231f"/>`);
+  });
   const dim=(x1,x2,yl,txt)=>{o.push(`<line x1="${X(x1)}" y1="${yl}" x2="${X(x2)}" y2="${yl}" stroke="#000" stroke-width="1.6" marker-start="url(#dal)" marker-end="url(#dar)"/><text x="${(X(x1)+X(x2))/2}" y="${yl-9}" ${F} font-size="${pt(9)}" font-weight="600" text-anchor="middle">${txt}</text>`);};
   const BAND=Hpx-TB-12;                            // top of the title block
   // Both dimension lines live in the strip between the section and the title
@@ -2838,16 +2958,17 @@ function dSection(r, meta){
   // band with no room above it, so free leader lines inevitably run into the
   // dimension stack or into each other — which is what the first trial did.
   // Fixed key rows cannot collide with anything, and they say more.
-  const kx=14, ky=12, kw=640, kh=26+3*23;
+  const kx=14, ky=12, kw=760, kh=26+4*23;
   o.push(`<rect x="${kx}" y="${ky}" width="${kw}" height="${kh}" fill="#fff" stroke="#000" stroke-width="1"/>`);
   const krow=(i,col,dash,txt)=>{
     const yy=ky+26+i*23;
-    o.push(`<line x1="${kx+14}" y1="${yy-6}" x2="${kx+58}" y2="${yy-6}" stroke="${col}" stroke-width="3.2"${dash?` stroke-dasharray="${dash}"`:''}/>`);
-    o.push(`<text x="${kx+70}" y="${yy}" ${F} font-size="${pt(8.5)}">${txt}</text>`);
+    if(col) o.push(`<line x1="${kx+14}" y1="${yy-6}" x2="${kx+58}" y2="${yy-6}" stroke="${col}" stroke-width="3.2"${dash?` stroke-dasharray="${dash}"`:''}/>`);
+    o.push(`<text x="${kx+70}" y="${yy}" ${F} font-size="${pt(8.5)}"${col?'':' fill="#5a574f"'}>${txt}</text>`);
   };
   krow(0,'#111','',`Cable Concrete® ${r.chosen.bk.name} articulated block mat — ${Math.round(r.chosen.bk.t*1000)} mm`);
-  krow(1,'#1b5e33','10 6','Non-woven geotextile, min 6.1 oz/yd², laps 600 mm');
-  krow(2,'#97231f','',`Anchors at ${r.spacing.toFixed(2)} m centres both ways, 1.2 m min, 15° into the face`);
+  krow(1,null,'',`Blocks at ${pitch.toFixed(3)} m centres; heavy lines are the 2.44 m mat joints`);
+  krow(2,'#1b5e33','10 6','Non-woven geotextile, min 6.1 oz/yd², laps 600 mm');
+  krow(3,'#97231f','',`Anchors at ${r.spacing.toFixed(2)} m centres both ways, 1.2 m min, 15° into the face`);
 
   // Title block: full width at the foot, ruled into three columns.
   const by=Hpx-TB-6, bx=10, bw=W-20, c1=bx+bw*0.55, c2=bx+bw*0.78;
@@ -3127,8 +3248,8 @@ function designRender(){
 
   if(designReaches.length){
   h+=`<div class="sechdr"><div class="sn">01</div><h2 style="font-size:19px;font-weight:700;color:#fff">Reach Schedule</h2></div>
-  <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section &amp; side slope</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>Margin</th><th>Factor of safety</th></tr></thead><tbody>`;
-  for(const r of designReaches){
+  <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section &amp; side slope</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>Margin</th><th>Factor of safety</th><th class="no-print" style="width:46px"></th></tr></thead><tbody>`;
+  for(const [ri,r] of designReaches.entries()){
     const c=r.chosen;
     h+=`<tr><td class="hi">${esc(r.name)}</td><td>${esc(r.ch)}</td><td>${r.L} m</td>
       <td>${r.rect?'Rect':'Trap'} ${r.b}/${r.top} × ${r.h} m${r.rect?'':' · 1V:'+r.z.toFixed(2)+'H'}</td>
@@ -3139,7 +3260,10 @@ function designRender(){
       <td class="${c?'ok':''}">${c?'Cable Concrete® '+c.bk.name:'<span style="color:#f59e0b">Not carried</span>'}</td>
       <td>${c?c.sel.margin.toFixed(2)+' ('+c.sel.gov+')':'—'}</td>
       <td>${r.fos?'<span style="color:'+dSFVerdict(r.fos.SF).c+'">'+r.fos.SF.toFixed(2)+'</span>'
-            :(c?'<span style="color:#9aa9bd">n/a — paving duty</span>':'—')}</td></tr>`;
+            :(c?'<span style="color:#9aa9bd">n/a — '+(r.rect?'vertical sides':'paving duty')+'</span>':'—')}</td>
+      <td class="no-print"><button onclick="designRemove(${ri})" title="Remove ${esc(r.name)}"
+        style="background:none;border:1px solid #334155;border-radius:6px;color:#9aa9bd;cursor:pointer;
+        font-family:inherit;font-size:14px;line-height:1;padding:5px 8px">✕</button></td></tr>`;
   }
   h+=`</tbody></table></div>`;
 
@@ -3181,6 +3305,16 @@ function designRender(){
           protrusion ΔZ ${(r.dZ*1000).toFixed(1)} mm giving F′<sub>D</sub> ${r.fos.Fd.toFixed(0)} N against a
           submerged block weight of ${r.fos.Ws.toFixed(0)} N.
           Target 1.3–1.5. Cables, anchors and vegetation are credited at zero by this method.
+        </div></div>`;
+    } else if(c && r.rect){
+      h+=`<div class="card" style="border-color:rgba(154,169,189,.3);margin-bottom:12px">
+        <div style="font-size:13.5px;color:#c3cedd;line-height:1.7">
+          <strong style="color:#e3eaf4">No factor of safety for a vertical-sided section.</strong>
+          The NCMA TEK 11-12A moment balance turns a block about its downstream edge while it rests on a
+          sloping face; the equations are undefined as that face approaches vertical, and TEK says so. A mat
+          on a vertical wall is carried by the cables and the anchorage, which this method credits at zero,
+          so it would have nothing to weigh. The velocity and shear screen above governs here, and the wall
+          anchorage should be designed explicitly with IECS Africa.
         </div></div>`;
     } else if(c){
       h+=`<div class="card" style="border-color:rgba(154,169,189,.3);margin-bottom:12px">
