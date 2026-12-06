@@ -214,6 +214,11 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
   .hdr{gap:8px}
   #install-cta{width:100%}
 }
+.stepcard{display:flex;gap:14px;background:#111827;border:1px solid #1e3a5f;border-radius:14px;padding:16px 18px}
+.stepno{width:30px;height:30px;border-radius:50%;background:#1e3a5f;color:#cfe0f5;font-size:15px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.steph{font-size:15.5px;font-weight:700;color:#fff;margin-bottom:5px}
+.stepp{font-size:13.5px;color:#b9c4d4;line-height:1.6}
 .sheetwrap{border:1px solid #2a4f7a;border-radius:10px;overflow:hidden;margin-bottom:16px;background:#0a0e14}
 .sheethead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
   padding:9px 14px;background:#111827;border-bottom:1px solid #2a4f7a}
@@ -376,30 +381,57 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
       <button onclick="dismissAcbsBanner()" aria-label="Dismiss this notice" style="background:none;border:none;color:#9aa9bd;font-size:20px;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0">×</button>
     </div>
   </div>
-  <div class="pill" style="margin-bottom:16px;font-size:14px;padding:6px 18px;font-weight:700;letter-spacing:.06em">Block Selection &amp; Quote Tool</div>
+  <div class="pill" style="margin-bottom:16px;font-size:14px;padding:6px 18px;font-weight:700;letter-spacing:.06em">For engineers designing with ACB</div>
   <h1 style="font-size:clamp(26px,5vw,50px);font-weight:900;color:#fff;line-height:1.1;margin-bottom:12px">
-    Find the Right <span style="color:#4ade80">Cable Concrete®</span> Block
+    Design your channel in <span style="color:#4ade80">Cable Concrete®</span>
   </h1>
-  <p style="font-size:15px;color:#b9c4d4;max-width:500px;margin:0 auto 24px;line-height:1.7">
-    5 engineering questions. Full recommendation with hydraulic data, university test results and a mat calculator — shown instantly on-screen, ready to print or save as PDF, with a quote request sent to IECS Africa.
+  <p style="font-size:15px;color:#b9c4d4;max-width:530px;margin:0 auto 10px;line-height:1.7">
+    Articulated concrete block is new to this market. This app takes you from what the
+    standard requires, through block selection, to a complete design document you can issue.
   </p>
-  <div id="mkt" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:28px"></div>
-  <button class="bp" onclick="startQuiz()">Begin Engineering Assessment &rarr;</button>
+  <div id="mkt" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:18px 0 30px"></div>
 
-  <!-- Compliance check for a non-Cable Concrete® ACB product — direct from landing -->
-  <div style="margin-top:20px;max-width:480px;margin-left:auto;margin-right:auto;text-align:center">
-    <div style="font-size:11px;color:#9aa9bd;margin-bottom:8px;letter-spacing:.03em">Evaluating an ACB product from another supplier on your project?</div>
-    <button class="bp" onclick="show('evidence')" style="background:#dc2626;box-shadow:0 6px 18px rgba(220,38,38,.4)" onmouseover="this.style.background='#b91c1c'" onmouseout="this.style.background='#dc2626'">📨 Upload ACBS Compliance Check &rarr;</button>
-  </div>
+  <!-- Three steps in the order an engineer meets them, rather than four
+       competing buttons. Step 3 is the destination and reads as such. -->
+  <div style="max-width:560px;margin:0 auto;text-align:left;display:flex;flex-direction:column;gap:12px">
 
-  <!-- Channel design & document builder — the engineer-facing tool -->
-  <div style="margin-top:18px;max-width:520px;margin-left:auto;margin-right:auto">
-    <button class="bp" onclick="show('design')" style="background:#2563eb;box-shadow:0 6px 18px rgba(37,99,235,.4);width:100%" onmouseover="this.style.background='#1d4ed8'" onmouseout="this.style.background='#2563eb'">📐 Design a Channel &amp; Build the Document &rarr;</button>
-    <div style="font-size:11.5px;color:#9aa9bd;margin-top:8px;line-height:1.6">
-      Enter your reaches and the app returns a full design document — sized sections, dimensioned drawings
-      and a quantity bill — with Cable Concrete® specified only where the hydraulics support it.
-      For your review and approval.
+    <div class="stepcard">
+      <div class="stepno">1</div>
+      <div style="flex:1;min-width:0">
+        <div class="steph">Know what an ACB system must meet</div>
+        <div class="stepp">The accreditations, test evidence and documentation any articulated block
+          system should carry before it goes in a Nigerian channel — and the schedule to put to
+          any supplier, including us.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="bs" onclick="show('compliance')" style="font-size:13px;padding:8px 13px">📑 The standard</button>
+          <button class="bs" onclick="show('evidence')" style="font-size:13px;padding:8px 13px">📨 Check another supplier</button>
+        </div>
+      </div>
     </div>
+
+    <div class="stepcard">
+      <div class="stepno">2</div>
+      <div style="flex:1;min-width:0">
+        <div class="steph">Find the right block</div>
+        <div class="stepp">Five questions on slope, velocity, subgrade and exposure. For when you do not
+          yet have a design discharge to work from. Answers carry into step 3.</div>
+        <div style="margin-top:10px">
+          <button class="bs" onclick="startQuiz()" style="font-size:13px;padding:8px 13px">📋 Engineering assessment</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stepcard" style="border-color:rgba(74,222,128,.45);background:linear-gradient(135deg,rgba(74,222,128,.07),rgba(74,222,128,.02))">
+      <div class="stepno" style="background:#4ade80;color:#07120a">3</div>
+      <div style="flex:1;min-width:0">
+        <div class="steph" style="font-size:17px">Design it and produce the document</div>
+        <div class="stepp">Enter your reaches with their design flows. The app sizes each section, selects
+          the block on velocity and shear, and returns the scope, the drawings and the bill of
+          quantities — as one document for your review and approval.</div>
+        <button class="bp" onclick="show('design')" style="width:100%;margin-top:12px;font-size:15.5px">📐 Design a channel &rarr;</button>
+      </div>
+    </div>
+
   </div>
 
   <!-- Install button (always visible) -->
@@ -565,6 +597,7 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
 
   <div class="dsplit">
     <div class="dcol-in">
+      <div id="d-carried"></div>
       <div class="card" style="border-color:rgba(96,165,250,.25)">
         <h3 style="font-size:15.5px;font-weight:700;color:#fff;margin:0 0 12px">Project</h3>
         <label class="dfield"><span>Project</span><input id="d-proj" placeholder="Gully erosion control, Phase 2" autocomplete="off"></label>
@@ -627,6 +660,9 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
           <button class="bp" onclick="designAddReach()" style="flex:1;min-width:150px;font-size:15.5px;padding:11px 16px">Add reach to schedule</button>
           <button class="bs" onclick="designClear()" style="font-size:15px">Clear all</button>
         </div>
+        <p style="font-size:12.5px;color:#9aa9bd;line-height:1.6;margin:10px 0 0">
+          Add every reach first. The document is produced once, when you ask for it.
+        </p>
         <div id="d-msg" role="status" aria-live="polite" style="font-size:14px;color:#fbbf24;margin-top:9px;min-height:16px;line-height:1.5"></div>
       </div>
 
@@ -637,7 +673,7 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
           Chainage as <code style="color:#86efac">0+240</code> or <code style="color:#86efac">240</code>. Comma, tab or space separated.
         </p>
         <textarea id="d-levels" rows="6" spellcheck="false" style="width:100%;background:#0a0e14;border:1px solid #1e3a5f;border-radius:7px;padding:9px 11px;color:#e2e8f0;font-size:14.5px;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.55;resize:vertical" placeholder="0+000, 612.40, 610.90&#10;0+050, 611.85, 610.38&#10;0+100, 611.10, 609.85&#10;0+150, 610.55, 609.33&#10;0+200, 609.90, 608.80"></textarea>
-        <button class="bs" onclick="designRender()" style="margin-top:9px;font-size:15px;width:100%">Draw longitudinal profile</button>
+        <button class="bs" onclick="designProduced=false;designRender()" style="margin-top:9px;font-size:15px;width:100%">Load these levels</button>
       </div>
     </div>
 
@@ -974,12 +1010,12 @@ OTHERS.forEach(c=>{document.getElementById('other-opts').appendChild(new Option(
 function show(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.getElementById('pg-'+page).classList.add('on');
-  document.getElementById('hdr-sub').textContent={intro:"Block Selection Tool",quiz:"Question "+(curQ+1)+" of 5",contact:"Step 3 — Your Details",results:"Engineering Report",compliance:"Cable Concrete® Compliance Pack",evidence:"ACBS Compliance Check — Evidence Schedule","evidence-sent":"Evidence Request Issued",design:"Channel Design & Document Builder"}[page]||"";
+  document.getElementById('hdr-sub').textContent={intro:"Block Selection Tool",quiz:"Question "+(curQ+1)+" of 5",contact:"Request a Quote from IECS Africa",results:"Engineering Report",compliance:"Cable Concrete® Compliance Pack",evidence:"ACBS Compliance Check — Evidence Schedule","evidence-sent":"Evidence Request Issued",design:"Channel Design & Document Builder"}[page]||"";
   // The design tool needs the full screen width for reach schedules and
   // dimensioned sections; every other page reads better in a narrow column.
   var _wrap=document.querySelector('.wrap');
   if(_wrap) _wrap.classList.toggle('wide', page==='design');
-  if(page==='design') loadEngineeringData();
+  if(page==='design'){ loadEngineeringData(); designCarryOver(); }
   // Stop the auto-cycling cross-section animation whenever we leave the results
   // page so it isn't redrawing a hidden SVG forever (battery/CPU on mobile).
   if(page!=='results'&&simTimer){clearInterval(simTimer);simTimer=null;}
@@ -1087,8 +1123,16 @@ function qNext(){
   if(answers[curQ]===null)return;
   if(curQ<4){curQ++;renderQ();}
   else {
-    loadEngineeringData().catch(()=>{}); // preload while user fills the contact form
-    show('contact');
+    // The recommendation is no longer held behind the contact form. Gating it
+    // taxed the few engineers who got this far and sat badly beside an app
+    // whose purpose is to teach the market how to specify ACB. The quote
+    // request is still there, offered from the report, where someone who wants
+    // a price will take it of their own accord.
+    const btn=document.getElementById('qnext');
+    if(btn){ btn.disabled=true; btn.textContent='Preparing your report…'; }
+    loadEngineeringData()
+      .then(()=>{ buildResults(); show('results'); })
+      .catch(()=>{ if(btn){ btn.disabled=false; btn.textContent='Connection issue — tap to retry'; } });
   }
 }
 
@@ -2014,13 +2058,14 @@ function buildResults(){
 
   <!-- ── WATERMARK / FOOTER ── -->
   <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 12px">
-    <button class="bp" onclick="printReport()" style="font-size:13px;padding:10px 20px;text-transform:none;letter-spacing:0">⎙ Print Report &amp; Request Quote</button>
-    <button class="bs" onclick="resetApp()">↺ Start New Assessment</button>
-    <button class="bs" onclick="show('contact')">← Back to Contact Form</button>
-    <button class="bs" onclick="show('quiz')">← Adjust Answers</button>
+    <button class="bp" onclick="show('design')" style="font-size:13px;padding:10px 20px;text-transform:none;letter-spacing:0;background:#2563eb;box-shadow:0 6px 18px rgba(37,99,235,.4)">📐 Design the channel &amp; produce the document &rarr;</button>
+    <button class="bs" onclick="printReport()">⎙ Print this report</button>
+    <button class="bs" onclick="show('contact')">📨 Request a quote from IECS Africa</button>
+    <button class="bs" onclick="show('quiz')">← Adjust answers</button>
+    <button class="bs" onclick="resetApp()">↺ Start again</button>
   </div>
   <div class="no-print" style="font-size:11px;color:#9aa9bd;text-align:center;line-height:1.8;background:rgba(74,222,128,.04);border:1px solid rgba(74,222,128,.1);border-radius:8px;padding:10px;margin-bottom:20px">
-    Confirm all five Terms of Agreement above before printing. Your quote request goes to IECS Africa${eng?", who will follow up at "+eng.email:""}; print or save the report as a PDF for your records.
+    Confirm all five Terms of Agreement above before printing. Print or save this report as a PDF for your records. A quote is optional — request one when you want a price.
   </div>
   <div style="border-top:1px solid #1e2d42;padding-top:16px;margin-top:8px;text-align:center">
     <div style="font-size:11px;color:#9aa9bd;line-height:1.9">
@@ -2393,6 +2438,36 @@ function dOffset(pts, d){
 }
 const anchorsPerMat = sp => (MAT_W/sp) * (MAT_L/sp);
 let designReaches = [];
+// The document is produced on request, not rendered live as the engineer types.
+// Adding or removing a reach puts this back to false.
+let designProduced = false;
+// What the five assessment questions told us, carried forward so nothing is
+// asked twice. Only the subgrade answer maps cleanly onto a design input; the
+// rest is shown as context so the engineer can see what was brought over.
+let designCarried = null;
+
+function designCarryOver(){
+  const host=document.getElementById('d-carried');
+  if(!host) return;
+  if(!answers || answers.every(a=>a===null)){ host.innerHTML=''; designCarried=null; return; }
+  const soilIdx=answers[3];                      // Q4: subgrade soil
+  const slopeIdx=answers[1];                     // Q2: slope ratio
+  const poor = soilIdx===2 || soilIdx===3;       // soft/expansive clay, or unstable
+  const sel=document.getElementById('d-soil');
+  if(sel && soilIdx!==null && !designCarried) sel.value = poor ? 'poor' : 'good';
+  designCarried={soilIdx,slopeIdx};
+  const soilTxt = soilIdx===null ? null : QS[3].opts[soilIdx].t;
+  const slopeTxt = slopeIdx===null ? null : QS[1].opts[slopeIdx].t;
+  const bits=[];
+  if(soilTxt) bits.push(`subgrade <strong style="color:#e3eaf4">${soilTxt.toLowerCase()}</strong> — anchors set to ${poor?'1.22':'2.44'} m centres`);
+  if(slopeTxt) bits.push(`slope <strong style="color:#e3eaf4">${slopeTxt.toLowerCase()}</strong>`);
+  if(preciseV) bits.push(`design velocity <strong style="color:#e3eaf4">${preciseV} m/s</strong> as entered`);
+  host.innerHTML = bits.length ? `<div class="card" style="border-color:rgba(74,222,128,.3);padding:12px 15px;margin-bottom:14px">
+      <div style="font-size:13px;color:#c3cedd;line-height:1.65">
+        <strong style="color:#86efac">Carried over from your assessment:</strong> ${bits.join(' · ')}.
+        Change anything below if the reach differs.
+      </div></div>` : '';
+}
 
 const _dArea  = (b,y,z) => (b + z*y)*y;
 const _dPerim = (b,y,z) => b + 2*y*Math.sqrt(1+z*z);
@@ -2799,8 +2874,29 @@ function dSFVerdict(SF){
 }
 
 function designClear(){
-  designReaches=[]; document.getElementById('d-out').innerHTML='';
+  designReaches=[]; designProduced=false;
+  document.getElementById('d-out').innerHTML='';
   document.getElementById('d-msg').textContent='';
+}
+
+/**
+ * Produce the document. This is the engineer's one deliberate act: until it is
+ * pressed the tool only keeps a schedule of reaches. Rendering the whole set
+ * live as reaches were added meant the drawings, bill and narrative unrolled
+ * silently below the fold while the engineer was still looking at the form,
+ * and the download and print actions ended up eighteen blocks down the page
+ * where few would ever reach them.
+ */
+function designProduce(){
+  if(!designReaches.length && dParseLevels((document.getElementById('d-levels')||{}).value).length<2){
+    const m=document.getElementById('d-msg');
+    m.textContent='Add at least one reach first.'; m.style.color='#fbbf24';
+    return;
+  }
+  designProduced=true;
+  designRender();
+  const out=document.getElementById('d-out');
+  if(out) out.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 /**
@@ -2813,6 +2909,7 @@ function designRemove(i){
   const gone=designReaches.splice(i,1)[0];
   const msg=document.getElementById('d-msg');
   msg.textContent=`Removed ${gone.name}.`; msg.style.color='#9aa9bd';
+  designProduced=false;
   designRender();
 }
 
@@ -2882,6 +2979,7 @@ function designAddReach(){
   // reuse the last one's ID. Only touches a trailing number.
   const nf=document.getElementById('d-name');
   nf.value=String(nf.value||'').replace(/(\d+)(\D*)$/, (m,d,tail)=>String(+d+1)+tail);
+  designProduced=false;
   designRender();
 }
 
@@ -3482,12 +3580,60 @@ function designRender(){
   const n2=v=>v.toLocaleString('en',{maximumFractionDigits:0});
   let h='';
 
+  // Before the document is asked for, the output column holds only the running
+  // schedule and the one button that produces it.
+  if(!designProduced){
+    out.innerHTML = `<div class="card no-print" style="border-color:rgba(74,222,128,.35)">
+      <h3 style="font-size:15.5px;font-weight:700;color:#fff;margin:0 0 4px">Reaches in this scheme</h3>
+      <div style="font-size:13px;color:#c3cedd;line-height:1.6;margin-bottom:12px">
+        Add every reach, then produce the document once.
+      </div>
+      ${designReaches.length ? `<div class="twrap" style="margin-bottom:14px"><table><thead><tr>
+        <th>Reach</th><th>Section</th><th>Lining</th><th>Margin</th><th>FoS</th><th style="width:46px"></th>
+        </tr></thead><tbody>${designReaches.map((r,i)=>`<tr>
+          <td class="hi">${esc(r.name)}</td>
+          <td>${r.b}/${r.top} × ${r.h} m · 1V:${r.z.toFixed(2)}H</td>
+          <td class="${r.chosen?'ok':''}">${r.chosen?esc(r.chosen.bk.name):'<span style="color:#f59e0b">Not carried</span>'}</td>
+          <td>${r.chosen?r.chosen.sel.margin.toFixed(2):'—'}</td>
+          <td>${r.fos?r.fos.SF.toFixed(2):'—'}</td>
+          <td><button onclick="designRemove(${i})" title="Remove ${esc(r.name)}"
+            style="background:none;border:1px solid #334155;border-radius:6px;color:#9aa9bd;cursor:pointer;
+            font-family:inherit;font-size:14px;line-height:1;padding:5px 8px">✕</button></td>
+        </tr>`).join('')}</tbody></table></div>`
+       : `<div style="font-size:13.5px;color:#9aa9bd;margin-bottom:14px">No reaches yet.</div>`}
+      ${levels.length>=2?`<div style="font-size:13px;color:#86efac;margin-bottom:12px">${levels.length} survey stations loaded — a longitudinal profile will be included.</div>`:''}
+      <button class="bp" onclick="designProduce()" style="width:100%;font-size:16px;padding:14px 18px">
+        📄 Produce the design document &rarr;
+      </button>
+      <div style="font-size:12.5px;color:#9aa9bd;line-height:1.6;margin-top:10px">
+        Scope, hydraulic design, dimensioned drawings, standard details and the bill of quantities —
+        as one document, ready to download or print.
+      </div>
+    </div>`;
+    return;
+  }
+
   // Drawings are numbered as they are produced and listed in a register at
   // the end, so the output reads as a set rather than as loose figures.
   // Printed output opens on a cover sheet. Without it the first page is the
   // reach schedule with no indication of whose project it is — the drawings
   // and the bill then read as loose output rather than as an issued document.
   const N=dNarrative();
+
+  // The actions belong where the engineer lands, not eighteen blocks below it.
+  h+=`<div class="card no-print" style="border-color:rgba(74,222,128,.35);margin-bottom:18px">
+    <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:3px">${esc(N.project)} — design document</div>
+    <div style="font-size:13px;color:#c3cedd;line-height:1.6;margin-bottom:12px">
+      ${designReaches.length} reach${designReaches.length===1?'':'es'} · scope, drawings and bill of quantities ·
+      prepared ${esc(N.date)} · for review and approval by the engineer of record
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="bp" onclick="downloadDesignDocx()" style="font-size:15.5px">📄 Download (.docx)</button>
+      <button class="bs" onclick="window.print()" style="font-size:15px">🖨 Print / Save as PDF</button>
+      <button class="bs" onclick="requestDesignPack()" style="font-size:15px">📨 Request full pack</button>
+      <button class="bs" onclick="designProduced=false;designRender();" style="font-size:15px">✎ Edit the schedule</button>
+    </div>
+  </div>`;
   if(designReaches.length || levels.length>=2){
     h+=`<div class="printonly pcover">
       <h1>${esc(N.project)}</h1>
@@ -3695,10 +3841,11 @@ function designRender(){
       <strong style="color:#86efac">Scheme total</strong><br>
       ${designReaches.length} reach${designReaches.length===1?'':'es'} · ${n2(totL)} m · ${n2(tot)} m² of Cable Concrete® lining · ${n2(totMats)} mats · ${n2(totAnch)} anchors
     </div></div>
-  <div style="display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 30px">
-    <button class="bp no-print" onclick="downloadDesignDocx()" style="font-size:15.5px">📄 Download report (.docx)</button>
-    <button class="bs no-print" onclick="window.print()" style="font-size:15px">🖨 Print drawings / Save as PDF</button>
-    <button class="bs no-print" onclick="requestDesignPack()" style="font-size:15px">📨 Request full document pack</button>
+  <div class="no-print" style="display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 30px">
+    <button class="bp" onclick="downloadDesignDocx()" style="font-size:15.5px">📄 Download report (.docx)</button>
+    <button class="bs" onclick="window.print()" style="font-size:15px">🖨 Print drawings / Save as PDF</button>
+    <button class="bs" onclick="requestDesignPack()" style="font-size:15px">📨 Request full document pack</button>
+    <button class="bs" onclick="designProduced=false;designRender();" style="font-size:15px">✎ Edit the schedule</button>
   </div>
   <p class="no-print" style="font-size:13px;color:#c3cedd;line-height:1.6;margin:-18px 0 30px">
     When printing, turn <strong style="color:#e3eaf4">Headers and footers off</strong> and
