@@ -609,6 +609,15 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
           <label class="dfield"><span>Engineer</span><input id="d-eng" autocomplete="off"></label>
           <label class="dfield"><span>Firm</span><input id="d-firm" autocomplete="off"></label>
         </div>
+        <div class="drow">
+          <label class="dfield"><span>Email <span style="font-weight:400;text-transform:none;color:#9aa9bd">— optional</span></span><input id="d-email" type="email" autocomplete="email" placeholder="you@firm.com"></label>
+          <label class="dfield"><span>Phone <span style="font-weight:400;text-transform:none;color:#9aa9bd">— optional</span></span><input id="d-phone" type="tel" autocomplete="tel" placeholder="+234…"></label>
+        </div>
+        <p style="font-size:12.5px;color:#9aa9bd;line-height:1.6;margin:-2px 0 2px">
+          Project, client, location and your name appear on the drawings and in the title block.
+          When you produce the document, these and the reach schedule are sent to IECS Africa so they can
+          support the design and follow up. Email and phone are optional and are only used for that.
+        </p>
       </div>
 
       <div class="card" style="border-color:rgba(96,165,250,.25)">
@@ -1906,18 +1915,7 @@ function buildResults(){
 
   <!-- Installation Steps -->
   <h3 style="font-size:15px;font-weight:700;color:#fff;margin-bottom:14px">Step-by-Step Installation Sequence</h3>
-  ${[
-    ["1","Site Preparation","Clear all vegetation, debris, and loose material from the channel bed and side slopes. Compact the subgrade to achieve uniform bearing. All rills, gullies, and voids must be filled and compacted before geotextile placement. Check for any subsurface drainage issues — address before proceeding."],
-    ["2","Geotextile Filter — Attached in Manufacture","The non-woven geotextile is bonded to the base of the Cable Concrete® mat during manufacture and is placed with it. Do not lay a separate filter layer unless the design specifically calls for one. Before placing, check that the fabric is intact across the full mat, that it has not been torn in transit or handling, and that no edge has pulled away from the blocks. Set any damaged mat aside and report it to IECS Africa. The geotextile prevents subgrade piping and is critical to long-term performance — a mat with compromised fabric must not be installed."],
-    ["3","Cable & Rope Inspection","Before placement, inspect all cable on every mat. Verify the correct cable grade for the block type (see specification table above). Check for kinks, broken strands, or factory splices. Any mat with compromised cable must be set aside and reported to IECS Africa — do not install."],
-    ["4","Mat Placement Sequence","Begin at the downstream end and work upstream. Each upstream mat must overlap the top edge of the downstream mat by a minimum of 150mm. On side slopes, start at the toe (channel invert) and work up the slope. Never place mats top-down — flow will lift the leading edge."],
-    ["5","Mat Orientation","Roll mats parallel to the channel flow direction. The cable direction (long axis of blocks) must run perpendicular to flow. This orientation presents the block faces to the flow and locks the mats against hydrodynamic lift. Incorrect orientation can reduce allowable velocity by up to 40%."],
-    ["6","Anchorage Installation","Drive Chasco Arrowhead earth anchors — rated 5,500 lbs, galvanised with stainless steel cable, 48\u2033 (1.22 m) standard overall length — a minimum of 1 metre into undisturbed soil capable of holding the specified anchor strength. The anchor is set with a drive rod (½\u2033 black iron pipe) which is withdrawn afterwards, so nothing protrudes above ground. Spacing per binder specification: 1.22 m centres on poor or steep ground, 2.44 m centres in good soil on gentle slopes. Install additional anchors at all mat edges, transitions, bends and curves. Note that the published velocity and shear limits are for UNANCHORED mats: anchoring is additional safety, and is specified by the project engineer where velocities may exceed those limits or slopes are 1.5:1 or steeper."],
-    ["7","Clamping and Cable Continuity","Clamp adjacent mats at a minimum of 3 locations on the long side and 1 location on the short side. Use stainless steel clamps only — see hardware specification above. Verify cable continuity across all mat joints by visual check and light hand tension. The interconnected cable system is the primary structural mechanism — any break in continuity is a critical defect."],
-    ["8","Leading and Trailing Edge Termination","Terminate the leading (upstream) edge with an anchor trench: excavate 300mm deep × 300mm wide, fold the mat and geotextile into the trench, backfill with compacted granular fill. Repeat at the downstream trailing edge. Secure both edges with a continuous row of anchors at 600mm centres. This prevents undermining and flow-induced uplift at the critical transition points."],
-    ["9","Backfill and Surface Finish","Vegetated finish: fill block openings with topsoil, seed with locally appropriate grass species (consult local agronomist), apply light straw mulch at 1–2 t/ha. Protect from flow for a minimum of 30 days until vegetation is established — install temporary flow diversion if required. Gravel finish: fill with clean 10–20mm crushed aggregate flush with block tops. Grouted finish: apply cement grout by brush, remove excess before set."],
-    ["10","Post-Installation Inspection & Handover","Walk the full installation and verify: (a) all anchors are flush or countersunk, (b) no mats are bridging voids, (c) geotextile is not exposed at any edge, (d) cable is continuous and properly tensioned, (e) all mat joints are clamped and secured, (f) edge termination trenches are compacted. Document with photographs and complete the IECS Africa Site Inspection Checklist before handover. Submit signed checklist to IECS Africa to activate the installation warranty."],
-  ].map(([num,title,body])=>`
+  ${INSTALL_SEQ.map(([num,title,body])=>`
     <div style="background:#111827;border:1px solid #1e3a5f;border-radius:12px;padding:16px;margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
         <div style="flex-shrink:0;width:32px;height:32px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff">${num}</div>
@@ -2361,6 +2359,23 @@ function sendToSheets(payload,onDone){
 // Same methods as design/engine.mjs in the repo, which carries a regression
 // test. Kept inline here because index.html is a plain script, not a module,
 // and the app must keep working offline.
+// The installation sequence, written once and used twice: on the block
+// recommendation and as section 6 of the issued design document. An engineer
+// should not get different instructions depending on which screen produced
+// the paper in their hand.
+const INSTALL_SEQ = [
+    ["1","Site Preparation","Clear all vegetation, debris, and loose material from the channel bed and side slopes. Compact the subgrade to achieve uniform bearing. All rills, gullies, and voids must be filled and compacted before geotextile placement. Check for any subsurface drainage issues — address before proceeding."],
+    ["2","Geotextile Filter — Attached in Manufacture","The non-woven geotextile is bonded to the base of the Cable Concrete® mat during manufacture and is placed with it. Do not lay a separate filter layer unless the design specifically calls for one. Before placing, check that the fabric is intact across the full mat, that it has not been torn in transit or handling, and that no edge has pulled away from the blocks. Set any damaged mat aside and report it to IECS Africa. The geotextile prevents subgrade piping and is critical to long-term performance — a mat with compromised fabric must not be installed."],
+    ["3","Cable & Rope Inspection","Before placement, inspect all cable on every mat. Verify the correct cable grade for the block type (see specification table above). Check for kinks, broken strands, or factory splices. Any mat with compromised cable must be set aside and reported to IECS Africa — do not install."],
+    ["4","Mat Placement Sequence","Begin at the downstream end and work upstream. Each upstream mat must overlap the top edge of the downstream mat by a minimum of 150mm. On side slopes, start at the toe (channel invert) and work up the slope. Never place mats top-down — flow will lift the leading edge."],
+    ["5","Mat Orientation","Roll mats parallel to the channel flow direction. The cable direction (long axis of blocks) must run perpendicular to flow. This orientation presents the block faces to the flow and locks the mats against hydrodynamic lift. Incorrect orientation can reduce allowable velocity by up to 40%."],
+    ["6","Anchorage Installation","Drive Chasco Arrowhead earth anchors — rated 5,500 lbs, galvanised with stainless steel cable, 48\u2033 (1.22 m) standard overall length — a minimum of 1 metre into undisturbed soil capable of holding the specified anchor strength. The anchor is set with a drive rod (½\u2033 black iron pipe) which is withdrawn afterwards, so nothing protrudes above ground. Spacing per binder specification: 1.22 m centres on poor or steep ground, 2.44 m centres in good soil on gentle slopes. Install additional anchors at all mat edges, transitions, bends and curves. Note that the published velocity and shear limits are for UNANCHORED mats: anchoring is additional safety, and is specified by the project engineer where velocities may exceed those limits or slopes are 1.5:1 or steeper."],
+    ["7","Clamping and Cable Continuity","Clamp adjoining mats on 1.22 m (4 ft) centres along every joint, per the Engineering Binder. Use stainless steel clamps only — see the hardware specification. Slide each clamp down snug to the base of the block against the adjacent loops, then tighten securely; over-tightening crushes the strand. The gap between adjacent mats is not to exceed 50 mm, preferably 25 mm, or the seam must be closed with a cement mixture. Cable must be continuous across the full installation and is never spliced on site."],
+    ["8","Leading and Trailing Edge Termination","Terminate the leading (upstream) edge with an anchor trench: excavate 300mm deep × 300mm wide, fold the mat and geotextile into the trench, backfill with compacted granular fill. Repeat at the downstream trailing edge. Secure both edges with a continuous row of anchors at 600mm centres. This prevents undermining and flow-induced uplift at the critical transition points."],
+    ["9","Backfill and Surface Finish","Vegetated finish: fill block openings with topsoil, seed with locally appropriate grass species (consult local agronomist), apply light straw mulch at 1–2 t/ha. Protect from flow for a minimum of 30 days until vegetation is established — install temporary flow diversion if required. Gravel finish: fill with clean 10–20mm crushed aggregate flush with block tops. Grouted finish: apply cement grout by brush, remove excess before set."],
+    ["10","Post-Installation Inspection & Handover","Walk the full installation and verify: (a) all anchors are flush or countersunk, (b) no mats are bridging voids, (c) geotextile is not exposed at any edge, (d) cable is continuous and properly tensioned, (e) all mat joints are clamped and secured, (f) edge termination trenches are compacted. Document with photographs and complete the IECS Africa Site Inspection Checklist before handover. Submit signed checklist to IECS Africa to activate the installation warranty."],
+];
+
 const GAMMA_W = 9810;                       // N/m3
 // Mats are laid side by side and clamped into one continuous unit, so the
 // anchor grid is set by the mat, not by a spacing chosen independently of it.
@@ -2633,19 +2648,10 @@ function dNarrative(){
       ['Anchorage','Published velocity and shear limits are for unanchored mats. Anchoring is additional safety, specified by the engineer where those limits may be exceeded or slopes are 1.5:1 or steeper'],
       ['Mat joints','Gap between adjacent mats not greater than 50 mm, preferably 25 mm, or closed with a cement mixture'],
     ],
-    install:[
-      'Clear and trim the channel formation; compact the subgrade to uniform bearing and fill all voids.',
-      'No separate filter layer is laid: the non-woven geotextile is attached to the base of the mat in manufacture and is placed with it. Keep the subgrade clean and true so the fabric beds evenly, and protect it from traffic and from sunlight before placing.',
-      'Place mats from the downstream end working upstream, each upstream mat lapping the one below by at least 150 mm; on side slopes start at the toe.',
-      'Orient mats with the cable long axis perpendicular to flow.',
-      'Drive anchors a minimum of 1 m into undisturbed soil capable of holding the specified anchor strength, to the spacing scheduled. The Arrowhead is driven with a rod which is then withdrawn; nothing is left protruding.',
-      'Clamp adjoining mats on 1.22 m centres along every joint. '
-        +'Slide each clamp down snug to the base of the block against the adjacent loops before tightening.',
-      'Keep the gap between adjacent mats to 50 mm maximum, preferably 25 mm. Where a larger space cannot be avoided, close the seam with a cement mixture.',
-      'Terminate leading and trailing edges in a 300 × 300 mm anchor trench with mat and geotextile folded in and backfilled.',
-      'Fill block openings with topsoil, seed with locally appropriate grass and mulch at 1–2 t/ha; protect from flow for 30 days.',
-      'Record the handover walk-over against the IECS Africa Site Inspection Checklist.',
-    ],
+    // One installation sequence for the whole app. The report an engineer
+    // issues should not carry a shorter version of the instructions than the
+    // screen that recommended the block.
+    install: INSTALL_SEQ.map(([,title,bodyTxt])=>`${title}. ${bodyTxt}`),
   };
 }
 
@@ -2887,6 +2893,25 @@ function designClear(){
  * and the download and print actions ended up eighteen blocks down the page
  * where few would ever reach them.
  */
+/**
+ * The one tick, and it is the last thing on the document rather than the first
+ * thing in the way. Download and print stay locked until it is given; the
+ * schedule, the drawings and the bill are all readable without it.
+ */
+function dAgreeChanged(){
+  const ok=!!(document.getElementById('d-agree')||{}).checked;
+  document.querySelectorAll('.d-locked').forEach(b=>{
+    b.disabled=!ok;
+    b.style.opacity=ok?'1':'.45';
+    b.style.cursor=ok?'pointer':'not-allowed';
+    b.title=ok?'':'Accept the terms at the end of the document first';
+  });
+  const hint=document.getElementById('d-agree-hint');
+  if(hint){ hint.textContent=ok?'✓ Terms accepted — download and print are enabled.':'Accept the terms at the end of the document to enable download and print.'; hint.style.color=ok?'#86efac':'#fbbf24'; }
+  const box=document.getElementById('d-terms-box');
+  if(box) box.style.borderColor=ok?'rgba(34,197,94,.5)':'rgba(74,222,128,.3)';
+}
+
 function designProduce(){
   if(!designReaches.length && dParseLevels((document.getElementById('d-levels')||{}).value).length<2){
     const m=document.getElementById('d-msg');
@@ -2895,8 +2920,46 @@ function designProduce(){
   }
   designProduced=true;
   designRender();
+  designSendLead();
   const out=document.getElementById('d-out');
   if(out) out.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/**
+ * Hand the project to IECS Africa when the document is produced.
+ *
+ * This replaces the contact form that used to stand in front of the block
+ * recommendation. It is a better trade for both sides: the engineer is not
+ * stopped to type anything they were not typing anyway — project, client,
+ * location, their name and firm all go on the drawings — and IECS get a far
+ * more useful record than a name and a phone number, because it carries the
+ * reaches, the flows, the blocks selected and the quantities. It fires at the
+ * moment of real intent rather than at the moment of first curiosity.
+ *
+ * Declared in plain sight on the form above. Sent once per schedule.
+ */
+let _leadSent='';
+function designSendLead(){
+  const g=id=>((document.getElementById(id)||{}).value||'').trim();
+  const carried=designReaches.filter(r=>r.chosen);
+  const sig=designReaches.map(r=>`${r.name}|${r.Q}|${r.b}/${r.top}x${r.h}`).join(';')+'|'+g('d-proj');
+  if(!sig || sig===_leadSent) return;               // nothing new to report
+  _leadSent=sig;
+  const n0=v=>Math.round(v).toLocaleString('en');
+  sendToSheets({
+    source:'design-tool',
+    project:g('d-proj'), client:g('d-client'), location:g('d-loc'),
+    name:g('d-eng'), company:g('d-firm'), email:g('d-email'), phone:g('d-phone'),
+    reaches:designReaches.length,
+    length_m:n0(designReaches.reduce((a,r)=>a+r.L,0)),
+    area_m2:n0(carried.reduce((a,r)=>a+r.area,0)),
+    mats:n0(carried.reduce((a,r)=>a+r.mats,0)),
+    anchors:n0(carried.reduce((a,r)=>a+r.anchors,0)),
+    blocks:[...new Set(carried.map(r=>r.chosen.bk.name))].join(', '),
+    schedule:designReaches.map(r=>
+      `${r.name} ${r.ch} ${r.L}m Q${r.Q} ${r.b}/${r.top}x${r.h} 1V:${r.z.toFixed(2)}H S${(r.S*100).toFixed(2)}% `
+      +(r.chosen?`${r.chosen.bk.name} margin ${r.chosen.sel.margin.toFixed(2)}`:'NOT CARRIED')).join(' ;; '),
+  });
 }
 
 /**
@@ -3628,10 +3691,13 @@ function designRender(){
       prepared ${esc(N.date)} · for review and approval by the engineer of record
     </div>
     <div style="display:flex;gap:9px;flex-wrap:wrap">
-      <button class="bp" onclick="downloadDesignDocx()" style="font-size:15.5px">📄 Download (.docx)</button>
-      <button class="bs" onclick="window.print()" style="font-size:15px">🖨 Print / Save as PDF</button>
+      <button class="bp d-locked" onclick="downloadDesignDocx()" style="font-size:15.5px">📄 Download (.docx)</button>
+      <button class="bs d-locked" onclick="window.print()" style="font-size:15px">🖨 Print / Save as PDF</button>
       <button class="bs" onclick="requestDesignPack()" style="font-size:15px">📨 Request full pack</button>
       <button class="bs" onclick="designProduced=false;designRender();" style="font-size:15px">✎ Edit the schedule</button>
+    </div>
+    <div id="d-agree-hint" style="font-size:12.5px;color:#fbbf24;line-height:1.6;margin-top:10px">
+      Accept the terms at the end of the document to enable download and print.
     </div>
   </div>`;
   if(designReaches.length || levels.length>=2){
@@ -3653,6 +3719,21 @@ function designRender(){
     </div>`;
   }
 
+  // The written sections are part of the document, not an extra that only the
+  // Word export carried. What is on screen, what prints and what downloads are
+  // now the same document in the same order.
+  const sec=(no,t)=>`<div class="sechdr"><div class="sn">${no}</div><h2 style="font-size:19px;font-weight:700;color:#fff">${t}</h2></div>`;
+  const para=t=>`<p style="font-size:14.5px;color:#c3cedd;line-height:1.75;margin-bottom:14px">${t}</p>`;
+  if(designReaches.length){
+    h+=sec('01','Scope')+para(esc(N.scope));
+    h+=sec('02','Design basis')+`<ul style="margin:0 0 16px 20px;padding:0">${
+      N.basis.map(x=>`<li style="font-size:14px;color:#c3cedd;line-height:1.75;margin-bottom:5px">${esc(x)}</li>`).join('')}</ul>`;
+    h+=sec('03','Design criteria')+`<div class="twrap" style="margin-bottom:18px"><table>
+      <thead><tr><th style="width:28%">Parameter</th><th>Basis</th></tr></thead><tbody>${
+      N.criteria.map(([k,v])=>`<tr><td class="hi">${esc(k)}</td><td style="font-family:inherit">${esc(v)}</td></tr>`).join('')
+      }</tbody></table></div>`;
+  }
+
   const register=[];
   const sheet=(title,meta,svg,cls)=>{
     const no='CC-'+String(register.length+1).padStart(3,'0');
@@ -3665,7 +3746,7 @@ function designRender(){
   };
 
   if(designReaches.length){
-  h+=`<div class="sechdr"><div class="sn">01</div><h2 style="font-size:19px;font-weight:700;color:#fff">Reach Schedule</h2></div>
+  h+=`<div class="sechdr"><div class="sn">04</div><h2 style="font-size:19px;font-weight:700;color:#fff">Hydraulic design — reach schedule</h2></div>
   <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section &amp; side slope</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>Margin</th><th>Factor of safety</th><th class="no-print" style="width:46px"></th></tr></thead><tbody>`;
   for(const [ri,r] of designReaches.entries()){
     const c=r.chosen;
@@ -3694,7 +3775,7 @@ function designRender(){
     const fall=levels[0].il-levels[levels.length-1].il;
     const run=levels[levels.length-1].ch-levels[0].ch;
     const maxCut=Math.max(...levels.map(r=>r.gl-r.il));
-    h+=`<div class="sechdr"><div class="sn">02</div><h2 style="font-size:19px;font-weight:700;color:#fff">Longitudinal Profile</h2></div>
+    h+=`<div class="sechdr"><div class="sn">05</div><h2 style="font-size:19px;font-weight:700;color:#fff">Longitudinal profile</h2></div>
       ${sheet('Longitudinal profile', `${levels.length} stations · ${n2(run)} m`, dProfile(levels))}
       <p style="font-size:14px;color:#c3cedd;line-height:1.65;margin-bottom:20px">
         ${levels.length} stations over ${n2(run)} m · invert falls ${fall.toFixed(2)} m, mean gradient
@@ -3778,7 +3859,7 @@ function designRender(){
         ['D2','Seed with locally appropriate grass species and apply straw mulch at 1–2 t/ha; protect from flow for 30 days','m²',sum(r=>r.area)],
       ]],
     ];
-    h+=`<div class="sechdr"><div class="sn">B</div><h2 style="font-size:19px;font-weight:700;color:#fff">Bill of Engineering Measurement and Evaluation</h2></div>
+    h+=`<div class="sechdr"><div class="sn">07</div><h2 style="font-size:19px;font-weight:700;color:#fff">Bill of Engineering Measurement and Evaluation</h2></div>
       <p style="font-size:13.5px;color:#c3cedd;line-height:1.7;margin-bottom:12px">
         Measured to the top of section including freeboard. Rate and Amount are left for the engineer or
         quantity surveyor — nothing here is priced. Excludes earthworks beyond channel formation,
@@ -3807,7 +3888,7 @@ function designRender(){
   if(designReaches.length){
     const heaviest=designReaches.filter(r=>r.chosen).sort((a,b)=>b.chosen.bk.t-a.chosen.bk.t)[0];
     const sp=Math.min(...designReaches.map(r=>r.spacing));
-    h+=`<div class="sechdr"><div class="sn">03</div><h2 style="font-size:19px;font-weight:700;color:#fff">Standard Details</h2></div>
+    h+=`<div class="sechdr"><div class="sn">08</div><h2 style="font-size:19px;font-weight:700;color:#fff">Standard details</h2></div>
       <p style="font-size:14px;color:#c3cedd;line-height:1.65;margin-bottom:12px">
         Construction details per the Cable Concrete® Engineering Binder, Part 6. These accompany every
         installation and are not reach-specific. Not to scale.
@@ -3829,7 +3910,7 @@ function designRender(){
   }
 
   if(register.length){
-    h+=`<div class="sechdr"><div class="sn">R</div><h2 style="font-size:19px;font-weight:700;color:#fff">Drawing Register</h2></div>
+    h+=`<div class="sechdr"><div class="sn">09</div><h2 style="font-size:19px;font-weight:700;color:#fff">Drawing register</h2></div>
       <div class="twrap" style="margin-bottom:20px"><table>
         <thead><tr><th style="width:92px">Sheet</th><th>Title</th><th>Detail</th><th style="width:66px">Rev</th></tr></thead><tbody>
         ${register.map(d=>`<tr><td class="hi">${d.no}</td><td style="font-family:inherit">${esc(d.title)}</td><td style="font-family:inherit">${esc(d.meta)}</td><td>—</td></tr>`).join('')}
@@ -3841,9 +3922,46 @@ function designRender(){
       <strong style="color:#86efac">Scheme total</strong><br>
       ${designReaches.length} reach${designReaches.length===1?'':'es'} · ${n2(totL)} m · ${n2(tot)} m² of Cable Concrete® lining · ${n2(totMats)} mats · ${n2(totAnch)} anchors
     </div></div>
+  <div class="sechdr"><div class="sn">10</div><h2 style="font-size:19px;font-weight:700;color:#fff">Installation sequence</h2></div>
+  <p style="font-size:13.5px;color:#9aa9bd;line-height:1.7;margin-bottom:14px">
+    To the Cable Concrete® Engineering Binder. Performance depends on this being followed; the NCMA
+    factor of safety above assumes intimate contact with the subgrade throughout.
+  </p>
+  ${INSTALL_SEQ.map(([num,title,bodyTxt])=>`
+    <div style="display:flex;gap:13px;margin-bottom:12px;break-inside:avoid">
+      <div class="sn" style="flex-shrink:0;width:26px;height:26px;font-size:13px">${num}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14.5px;font-weight:700;color:#fff;margin-bottom:3px">${esc(title)}</div>
+        <div style="font-size:13.5px;color:#c3cedd;line-height:1.7">${esc(bodyTxt)}</div>
+      </div>
+    </div>`).join('')}
+
+  <div class="sechdr"><div class="sn">11</div><h2 style="font-size:19px;font-weight:700;color:#fff">Limitations</h2></div>
+  <p style="font-size:14px;color:#c3cedd;line-height:1.75;margin-bottom:20px">
+    This is preliminary design output for review by the engineer of record. It is not a certified design.
+    Discharge is as supplied and has not been derived; no hydrology, survey or geotechnical investigation
+    forms part of it. Figures are reproduced from the Cable Concrete® Engineering Binder and the standards
+    listed at section 02.
+  </p>
+
+  <div class="sechdr no-print"><div class="sn">✓</div><h2 style="font-size:19px;font-weight:700;color:#fff">Before you issue this</h2></div>
+  <div class="card no-print" id="d-terms-box" style="border-color:rgba(74,222,128,.3)">
+    <div style="font-size:13.5px;color:#c3cedd;line-height:1.8;margin-bottom:12px">
+      This is preliminary design output. By downloading or printing it you accept that:
+      it must be reviewed, certified and stamped by a qualified registered engineer before construction;
+      the design discharge is as you supplied it and no hydrology, survey or geotechnical investigation
+      forms part of it; rates are excluded and quantities are for pricing by the engineer or quantity
+      surveyor; and performance depends on installation to the Cable Concrete® Engineering Binder, for
+      which IECS Africa accept no liability on work they have not carried out or supervised.
+    </div>
+    <label style="display:flex;gap:11px;align-items:flex-start;cursor:pointer;font-size:14.5px;color:#e3eaf4;line-height:1.6">
+      <input type="checkbox" id="d-agree" onchange="dAgreeChanged()" style="width:19px;height:19px;margin-top:2px;flex-shrink:0;accent-color:#22c55e;cursor:pointer">
+      <span>I accept these terms and will have the design certified before construction.</span>
+    </label>
+  </div>
   <div class="no-print" style="display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 30px">
-    <button class="bp" onclick="downloadDesignDocx()" style="font-size:15.5px">📄 Download report (.docx)</button>
-    <button class="bs" onclick="window.print()" style="font-size:15px">🖨 Print drawings / Save as PDF</button>
+    <button class="bp d-locked" onclick="downloadDesignDocx()" style="font-size:15.5px">📄 Download report (.docx)</button>
+    <button class="bs d-locked" onclick="window.print()" style="font-size:15px">🖨 Print drawings / Save as PDF</button>
     <button class="bs" onclick="requestDesignPack()" style="font-size:15px">📨 Request full document pack</button>
     <button class="bs" onclick="designProduced=false;designRender();" style="font-size:15px">✎ Edit the schedule</button>
   </div>
@@ -3853,6 +3971,7 @@ function designRender(){
     the sheets carry their own title blocks and are set for black on white.
   </p>`;
   out.innerHTML=h;
+  dAgreeChanged();
 }
 
 /** Hands the reach schedule to IECS Africa for the full issued document. */
