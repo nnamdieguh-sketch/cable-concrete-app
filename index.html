@@ -1868,7 +1868,7 @@ function buildResults(){
     ["3","Cable & Rope Inspection","Before placement, inspect all cable on every mat. Verify the correct cable grade for the block type (see specification table above). Check for kinks, broken strands, or factory splices. Any mat with compromised cable must be set aside and reported to IECS Africa — do not install."],
     ["4","Mat Placement Sequence","Begin at the downstream end and work upstream. Each upstream mat must overlap the top edge of the downstream mat by a minimum of 150mm. On side slopes, start at the toe (channel invert) and work up the slope. Never place mats top-down — flow will lift the leading edge."],
     ["5","Mat Orientation","Roll mats parallel to the channel flow direction. The cable direction (long axis of blocks) must run perpendicular to flow. This orientation presents the block faces to the flow and locks the mats against hydrodynamic lift. Incorrect orientation can reduce allowable velocity by up to 40%."],
-    ["6","Anchorage Installation","Drive Duckbill™ anchors (or IECS-approved equivalent) to undisturbed soil — typically 1.2m (4 ft) minimum depth. Anchor rods must be driven at 15° offset from vertical into the slope face. Spacing per binder specification: 1.2m centres on 3H:1V side slopes in poor soil; 2.4m centres in stiff clay. Install additional anchors at all mat edges, transitions, bends, and curves."],
+    ["6","Anchorage Installation","Drive Chasco Arrowhead earth anchors — rated 5,500 lbs, galvanised with stainless steel cable, 48\u2033 (1.22 m) standard overall length — a minimum of 1 metre into undisturbed soil capable of holding the specified anchor strength. The anchor is set with a drive rod (½\u2033 black iron pipe) which is withdrawn afterwards, so nothing protrudes above ground. Spacing per binder specification: 1.22 m centres on poor or steep ground, 2.44 m centres in good soil on gentle slopes. Install additional anchors at all mat edges, transitions, bends and curves. Note that the published velocity and shear limits are for UNANCHORED mats: anchoring is additional safety, and is specified by the project engineer where velocities may exceed those limits or slopes are 1.5:1 or steeper."],
     ["7","Clamping and Cable Continuity","Clamp adjacent mats at a minimum of 3 locations on the long side and 1 location on the short side. Use stainless steel clamps only — see hardware specification above. Verify cable continuity across all mat joints by visual check and light hand tension. The interconnected cable system is the primary structural mechanism — any break in continuity is a critical defect."],
     ["8","Leading and Trailing Edge Termination","Terminate the leading (upstream) edge with an anchor trench: excavate 300mm deep × 300mm wide, fold the mat and geotextile into the trench, backfill with compacted granular fill. Repeat at the downstream trailing edge. Secure both edges with a continuous row of anchors at 600mm centres. This prevents undermining and flow-induced uplift at the critical transition points."],
     ["9","Backfill and Surface Finish","Vegetated finish: fill block openings with topsoil, seed with locally appropriate grass species (consult local agronomist), apply light straw mulch at 1–2 t/ha. Protect from flow for a minimum of 30 days until vegetation is established — install temporary flow diversion if required. Gravel finish: fill with clean 10–20mm crushed aggregate flush with block tops. Grouted finish: apply cement grout by brush, remove excess before set."],
@@ -2326,6 +2326,9 @@ const GAMMA_W = 9810;                       // N/m3
 //   2.44 m (mat width)       2   per mat
 //   1.22 m (half mat width)  8   per mat
 const MAT_W = 2.44, MAT_L = 4.88, MAT_A = 11.90;
+// Binder, clause E: "The standard placement of clamps shall be placed on
+// 1.22m (4') centres connecting adjoining mats together."
+const CLAMP_C = 1.22;
 
 /**
  * Centre-to-centre spacing of one block, in metres, taken from the mat module
@@ -2547,16 +2550,23 @@ function dNarrative(){
       ['Lining screen','Permissible velocity and critical shear, lower governing'],
       ['Stability','NCMA TEK 11-12A moment balance; target factor of safety 1.3–1.5'],
       ['Protrusion','ΔZ as stated per reach; TEK assumes 6–13 mm'],
+      // Materials, verbatim from the binder's specification clauses B, C, D and E.
+      ['Concrete','CSA A23.1/A23.2, Exposed Class C-2; minimum 25 MPa at 28 days; 5–8% air entrainment'],
+      ['Cable','302/304 stainless aircraft cable, 1×19, cast into every block in both directions; 4 mm (5/32″) on CC 35 and CC 45, 4.8 mm (3/16″) on CC 70'],
+      ['Geotextile','Needle-punched non-woven, attached to the underside of the mat in manufacture, with an overlap on three sides for the adjoining mat to bear on'],
+      ['Clamps','Stainless steel cable clamps on 1.22 m centres connecting adjoining mats; recommended wherever velocity exceeds 3.05 m/s'],
+      ['Anchorage','Published velocity and shear limits are for unanchored mats. Anchoring is additional safety, specified by the engineer where those limits may be exceeded or slopes are 1.5:1 or steeper'],
+      ['Mat joints','Gap between adjacent mats not greater than 50 mm, preferably 25 mm, or closed with a cement mixture'],
     ],
     install:[
       'Clear and trim the channel formation; compact the subgrade to uniform bearing and fill all voids.',
       'No separate filter layer is laid: the non-woven geotextile is attached to the base of the mat in manufacture and is placed with it. Keep the subgrade clean and true so the fabric beds evenly, and protect it from traffic and from sunlight before placing.',
       'Place mats from the downstream end working upstream, each upstream mat lapping the one below by at least 150 mm; on side slopes start at the toe.',
       'Orient mats with the cable long axis perpendicular to flow.',
-      'Drive anchors to undisturbed soil, 1.2 m minimum, at 15° into the slope face, to the spacing scheduled.',
-      'Clamp adjoining mats at three points on the long side and one on the short, using 302/304 stainless clamps only, two per point. '
+      'Drive anchors a minimum of 1 m into undisturbed soil capable of holding the specified anchor strength, to the spacing scheduled. The Arrowhead is driven with a rod which is then withdrawn; nothing is left protruding.',
+      'Clamp adjoining mats on 1.22 m centres along every joint. '
         +'Slide each clamp down snug to the base of the block against the adjacent loops before tightening.',
-      'Keep the gap between adjacent mats to 50 mm maximum. Where a larger space cannot be avoided, grout the seam between the mats.',
+      'Keep the gap between adjacent mats to 50 mm maximum, preferably 25 mm. Where a larger space cannot be avoided, close the seam with a cement mixture.',
       'Terminate leading and trailing edges in a 300 × 300 mm anchor trench with mat and geotextile folded in and backfilled.',
       'Fill block openings with topsoil, seed with locally appropriate grass and mulch at 1–2 t/ha; protect from flow for 30 days.',
       'Record the handover walk-over against the IECS Africa Site Inspection Checklist.',
@@ -2612,8 +2622,8 @@ function downloadDesignDocx(){
     ['B1','Supply and install Cable Concrete® mats with factory-attached geotextile','m²',n2(sum(r=>r.area)),''],
     ['B2','— mats delivered, 2.44 × 4.88 m','no.',n2(sum(r=>r.mats)),''],
     ['B3','— non-woven geotextile, attached to the mat base in manufacture','incl.','',''],
-    ['C1','Supply and drive anchors to undisturbed soil','no.',n2(sum(r=>r.anchors)),''],
-    ['C2','Stainless steel cable clamps','no.',n2(sum(r=>r.mats*4)),''],
+    ['C1','Supply and drive Arrowhead earth anchors, 1 m min into undisturbed soil','no.',n2(sum(r=>r.anchors)),''],
+    ['C2','Cable clamps at 1.22 m centres along mat joints','no.',n2(sum(r=>r.clamps)),''],
     ['C3','Edge anchor trench 300 × 300 mm, both banks','m',n2(sum(r=>2*r.L)),''],
     ['C4','Granular backfill to anchor trench','m³',n2(sum(r=>2*r.L*0.09)),''],
     ['D1','Topsoil to block openings','m³',n2(sum(r=>r.area*0.20*r.chosen.bk.t)),''],
@@ -2849,6 +2859,12 @@ function designAddReach(){
   // Area stays the pay quantity.
   const across=Math.ceil(P/MAT_W), along=Math.ceil(L/MAT_L), mats=across*along;
   const anchors=Math.ceil(mats*anchorsPerMat(spacing));
+  // Clamps go on 1.22 m (4 ft) centres along every mat-to-mat joint, per the
+  // binder's clamp clause — not four to a mat, which was this tool's own
+  // invention. Joints run both ways: between the courses up the perimeter and
+  // between successive mats along the reach.
+  const jointLen=(across-1)*L + (along-1)*P;
+  const clamps=Math.ceil(jointLen/CLAMP_C);
 
   // NCMA factor of safety on the selected block, where IECS publish the data.
   const dZ=(parseFloat(g('d-dz'))||12.7)/1000;
@@ -2858,7 +2874,7 @@ function designAddReach(){
     dZ, fos,
     name:g('d-name')||`Reach ${designReaches.length+1}`,
     ch:`${g('d-ch1')} – ${g('d-ch2')}`, L, b, top, h, z, S, Q,
-    fb, H, P, area, spacing, across, along, mats, anchors, chosen, trial, steep
+    fb, H, P, area, spacing, across, along, mats, anchors, clamps, jointLen, chosen, trial, steep
   });
   say(chosen ? `Added — ${chosen.bk.name} at margin ${chosen.sel.margin.toFixed(2)}. Enter the next reach, or print.`
              : 'Added — no standard block carries this reach; see the note.', chosen?'#86efac':'#fbbf24');
@@ -2920,7 +2936,7 @@ function dSection(r, meta){
   // perpendicular in channel coordinates is a perpendicular on the page.
   const surf=[[-halfTop,r.H],[-r.b/2,0],[r.b/2,0],[halfTop,r.H]];
   const pl=a=>a.map(([x,l])=>`${X(x)},${Y(l)}`).join(' L');
-  const base=dOffset(surf,t), geo=dOffset(surf,t+0.10);
+  let base=dOffset(surf,t), geo=dOffset(surf,t+0.10);
   o.push(`<path d="M${pl(surf)} L${pl(base.slice().reverse())} Z" fill="#f5f3ef" stroke="none"/>`);
 
   // Joints, stepped by true arc length along the perimeter and struck
@@ -2972,31 +2988,39 @@ function dSection(r, meta){
   };
   const PERIM=surf.reduce((acc,p,i)=>i?acc+Math.hypot(p[0]-surf[i-1][0],p[1]-surf[i-1][1]):0,0);
   const atD=(a,dep)=>{ const [x,l,nx,nl]=arcAt(a); return [x+nx*dep, l+nl*dep]; };
-  const drawUnits = pitch*s>=7;
-  if(drawUnits){
-    for(let c=pitch/2; c<PERIM; c+=pitch){
-      const a0=Math.max(0,c-topW_b/2), a1=Math.min(PERIM,c+topW_b/2);
-      const b0=Math.max(0,c-botW_b/2), b1=Math.min(PERIM,c+botW_b/2);
-      const P=[atD(a0,0),atD(a1,0),atD(b1,t),atD(b0,t)];
-      o.push(`<path d="M${pl(P)} Z" fill="#fff" stroke="#111" stroke-width="0.75" stroke-linejoin="round"/>`);
-    }
-  } else {
-    o.push(`<path d="M${pl(surf)} L${pl(base.slice().reverse())} Z" fill="#e8e5df" stroke="none"/>`);
+  // The units are drawn DIAGRAMMATICALLY, not one per real unit. A 16.7 m
+  // perimeter holds 41 of them, and 41 units across a sheet this size come out
+  // at 2.5 mm each — fine serration that reads as hatching, not as blocks.
+  // IECS's own channel section shows about 26 large units however wide the
+  // channel is, which is why theirs reads as Cable Concrete and four previous
+  // attempts at a literal count did not. The channel geometry stays to scale;
+  // only the unit count is schematic, and the drawing says so.
+  const NDIA=26;
+  const wD=Math.max(pitch, PERIM/NDIA);
+  const diagrammatic = wD > pitch*1.02;
+  const kT=topW_b/pitch, kB=botW_b/pitch;        // true proportions, kept
+  const tD=Math.max(t, wD*0.70);
+  base=dOffset(surf,tD); geo=dOffset(surf,tD+Math.max(0.06,tD*0.16));
+  for(let c=wD/2; c<PERIM-1e-9; c+=wD){
+    const a0=Math.max(0,c-kT*wD/2), a1=Math.min(PERIM,c+kT*wD/2);
+    const b0=Math.max(0,c-kB*wD/2), b1=Math.min(PERIM,c+kB*wD/2);
+    const P=[atD(a0,0),atD(a1,0),atD(b1,tD),atD(b0,tD)];
+    o.push(`<path d="M${pl(P)} Z" fill="#fff" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/>`);
   }
 
   // Mat joints every 2.44 m of perimeter — where one mat is clamped to the
   // next, and what sets the anchor grid.
   walk(MAT_W,0,(jx,jl,nx,nl)=>o.push(`<line x1="${X(jx)}" y1="${Y(jl)}" `
-    +`x2="${X(jx+nx*t)}" y2="${Y(jl+nl*t)}" stroke="#111" stroke-width="1.8"/>`));
+    +`x2="${X(jx+nx*tD)}" y2="${Y(jl+nl*tD)}" stroke="#111" stroke-width="1.8"/>`));
 
-  if(!drawUnits) o.push(`<path d="M${pl(surf)}" fill="none" stroke="#111" stroke-width="1.6"/>`);
+
   o.push(`<path d="M${pl(base)}" fill="none" stroke="#111" stroke-width="1.9"/>`);
   o.push(`<path d="M${pl(geo)}" fill="none" stroke="#1b5e33" stroke-width="1.4" stroke-dasharray="6 4"/>`);
   for(const sg of [-1,1]) o.push(`<rect x="${X(sg*(halfTop+0.15)-0.15)}" y="${Y(r.H)}" width="${0.3*s}" height="${0.3*s}" fill="none" stroke="#111" stroke-width="1.3"/>`);
   // Anchors on the same perimeter walk as the mats, half a bay off the mat
   // joints, driven perpendicular to the face rather than straight down.
   walk(r.spacing,r.spacing/2,(ax2,al,nx,nl)=>{
-    const g0=t+0.10, g1=t+0.10+30/s;               // 30 units of shank, any scale
+    const g0=tD+0.10, g1=tD+0.10+30/s;               // 30 units of shank, any scale
     const hx=X(ax2+nx*g0), hy=Y(al+nl*g0);
     const ex=X(ax2+nx*g1), ey=Y(al+nl*g1);
     const ux=(ex-hx), uy=(ey-hy), ul=Math.hypot(ux,uy)||1;
@@ -3031,7 +3055,7 @@ function dSection(r, meta){
   krow(1,null,'',`Units ${(botW_b*1000).toFixed(1)} mm base / ${(topW_b*1000).toFixed(1)} mm top at `
     +`${(pitch*1000).toFixed(1)} mm centres; heavy lines are the 2.44 m mat joints`);
   krow(2,'#1b5e33','10 6','Non-woven geotextile, attached to the base of the mat in manufacture');
-  krow(3,'#97231f','',`Anchors at ${r.spacing.toFixed(2)} m centres both ways, 1.2 m min, 15° into the face`);
+  krow(3,'#97231f','',`Arrowhead earth anchors at ${r.spacing.toFixed(2)} m centres both ways, driven 1 m minimum into undisturbed soil`);
 
   // Title block: full width at the foot, ruled into three columns.
   const by=Hpx-TB-6, bx=10, bw=W-20, c1=bx+bw*0.55, c2=bx+bw*0.78;
@@ -3045,7 +3069,7 @@ function dSection(r, meta){
   tl(bx+14,1,`Chainage ${r.ch} · Trapezoidal 1V:${r.z.toFixed(2)}H · ${r.chosen.bk.name}`);
   tl(bx+14,2,`Q ${r.Q} m³/s · V ${r.chosen.f.V.toFixed(2)} m/s · S ${(r.S*100).toFixed(2)}%`
     +` · margin ${r.chosen.sel.margin.toFixed(2)}${r.fos?' · FoS '+r.fos.SF.toFixed(2):''}`);
-  tl(bx+14,3,`Block thickness exaggerated ×${exag.toFixed(1)} to show the unit. Dimensions in metres.`,{sz:7.5,f:'#5a574f'});
+  tl(bx+14,3,`Lining shown diagrammatically — unit size and count not to scale; see the mat sheet. Dimensions in metres.`,{sz:7.5,f:'#5a574f'});
   tl(c1+14,0,M.project||'',{b:true,sz:9.5});
   tl(c1+14,1,M.client?'Client: '+M.client:'',{sz:8.5});
   tl(c1+14,2,M.location?'Location: '+M.location:'',{sz:8.5});
@@ -3232,7 +3256,7 @@ function dMatPlan(blockName, blockId, spacing){
   // Cable loops on all four sides at the binder's 2 ft centres, drawn as the
   // shallow half-loops their mat sheet shows — adjacent loops just meeting —
   // not as free-floating rings. These are what the next mat clamps to.
-  const LSP=0.6096, LRAD=0.44*s, LHALF=LSP/2*s;
+  const LSP=0.6096, LHALF=LSP/2*s, LRAD=LHALF;   // true semicircles, as the mat sheet draws them
   let nLoop=0;
   const arc=(x1,y1,x2,y2,sw)=>o.push(`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${LRAD.toFixed(1)},${LRAD.toFixed(1)} 0 0,${sw} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="#111" stroke-width="1.1"/>`);
   for(let x=LSP/2;x<MAT_L-1e-6;x+=LSP){
@@ -3391,11 +3415,12 @@ function dDetails(blockName, spacing, blockId, thickMM){
     <path d="M258,246 L286,254 L262,264 Z" fill="#97231f"/>
     <line x1="230" y1="92" x2="230" y2="250" stroke="#111" stroke-width="0.8" stroke-dasharray="3 3"/>
     <path d="M230,170 A80,80 0 0,0 248,172" fill="none" stroke="#111" stroke-width="0.9"/>
-    <text x="254" y="162" ${F} font-size="10">15° off vertical, into the face</text>
+    <text x="254" y="162" ${F} font-size="10">driven with a rod, withdrawn after setting</text>
     <line x1="408" y1="92" x2="408" y2="250" stroke="#000" stroke-width="1" marker-start="url(#xal)" marker-end="url(#xar)"/>
-    <text x="403" y="171" ${F} font-size="10.5" font-weight="600" text-anchor="middle" transform="rotate(-90 403 171)">1.20 m min</text>
+    <text x="403" y="171" ${F} font-size="10.5" font-weight="600" text-anchor="middle" transform="rotate(-90 403 171)">1.00 m min</text>
     <text x="30" y="78" ${F} font-size="10" fill="#5a574f">Anchors at ${spacing.toFixed(2)} m centres both directions</text>`,
-    [`Duckbill™ or approved equivalent, driven to undisturbed soil. ${blockName} mat over geotextile.`]);
+    [`Chasco Arrowhead earth anchor, 5,500 lb rated, galvanised with stainless steel cable, 48\u2033 overall.`,
+     `Driven a minimum of 1 m into undisturbed soil capable of holding the specified strength.`]);
 
   // 2 — edge anchor trench
   const d2=frame(460,222,'DETAIL 3 — EDGE ANCHOR TRENCH',`
@@ -3442,9 +3467,9 @@ function dDetails(blockName, spacing, blockId, thickMM){
     <text x="372" y="106" ${F} font-size="10" fill="#97231f">3 clamps</text>
     <text x="372" y="120" ${F} font-size="10" fill="#97231f">on the long side</text>
     <text x="135" y="56" ${F} font-size="10" fill="#97231f" text-anchor="middle">1 on the short side</text>`,
-    ['302/304 stainless clamps only, minimum two per connection point. Slide each clamp down',
+    ['Clamps on 1.22 m (4 ft) centres connecting adjoining mats. Slide each clamp down',
      'snug to the base of the block against the adjacent loops, then tighten securely. The gap',
-     'between mats is not to exceed 50 mm; a larger space is grouted. Cable is never spliced on site.']);
+     'between mats is not to exceed 50 mm, preferably 25 mm; a larger space is grouted. Cable is never spliced on site.']);
 
   return [d0s,d1,d2,d3,d4];
 }
@@ -3568,8 +3593,8 @@ function designRender(){
       <tr><td class="hi">1.02</td><td>Supply and install Cable Concrete® ${c.bk.name} mats with factory-attached geotextile</td><td>m²</td><td>${n2(r.area)}</td></tr>
       <tr><td class="hi">1.03</td><td>— mats delivered, ${r.across} across × ${r.along} along the reach</td><td>no.</td><td>${n2(mats)}</td></tr>
       <tr><td class="hi">1.04</td><td>— non-woven geotextile, attached to the mat base in manufacture</td><td>incl.</td><td>—</td></tr>
-      <tr><td class="hi">1.05</td><td>Duckbill™ or approved anchors, ${anchorsPerMat(r.spacing)} per mat on the ${r.spacing.toFixed(2)} m grid</td><td>no.</td><td>${n2(anch)}</td></tr>
-      <tr><td class="hi">1.06</td><td>302/304 stainless cable clamps</td><td>no.</td><td>${n2(mats*4)}</td></tr>
+      <tr><td class="hi">1.05</td><td>Arrowhead earth anchors, 5,500 lb, ${anchorsPerMat(r.spacing)} per mat on the ${r.spacing.toFixed(2)} m grid</td><td>no.</td><td>${n2(anch)}</td></tr>
+      <tr><td class="hi">1.06</td><td>302/304 stainless cable clamps at 1.22 m centres along ${n2(r.jointLen||0)} m of mat joint</td><td>no.</td><td>${n2(r.clamps)}</td></tr>
       <tr><td class="hi">1.07</td><td>Edge anchor trench 300 × 300 mm, both banks</td><td>m</td><td>${n2(2*r.L)}</td></tr>
       <tr><td class="hi">1.08</td><td>Compacted granular backfill to anchor trench</td><td>m³</td><td>${n2(2*r.L*0.09)}</td></tr>
       <tr><td class="hi">1.09</td><td>Topsoil to block openings</td><td>m³</td><td>${n2(r.area*0.20*c.bk.t)}</td></tr>
@@ -3597,8 +3622,8 @@ function designRender(){
         ['B3','— non-woven geotextile, 7 oz/yd² minimum, attached to the base of the mat during manufacture. No separate filter layer is laid, lapped or pinned','incl.',null],
       ]],
       ['C','ANCHORAGE AND JOINTING',[
-        ['C1','Supply and drive Duckbill™ or approved equal anchors to undisturbed soil, 1.2 m minimum, at 15° into the slope face','no.',sum(r=>r.anchors)],
-        ['C2','Supply and fit 302/304 stainless steel cable clamps, minimum two per connection point, torqued to specification','no.',sum(r=>r.mats*4)],
+        ['C1','Supply and drive Chasco Arrowhead earth anchors, 5,500 lb rated, galvanised with stainless steel cable, a minimum of 1 m into undisturbed soil capable of holding the specified anchor strength','no.',sum(r=>r.anchors)],
+        ['C2','Supply and fit stainless steel cable clamps on 1.22 m centres connecting adjoining mats, slid down snug to the base of the block against the adjacent loops and tightened securely','no.',sum(r=>r.clamps)],
         ['C3','Excavate edge anchor trench 300 × 300 mm to both banks; fold mat and geotextile in','m',sum(r=>2*r.L)],
         ['C4','Supply, place and compact granular backfill to anchor trench','m³',sum(r=>2*r.L*0.09)],
       ]],
