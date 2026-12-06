@@ -617,13 +617,17 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
           <label class="dfield"><span>Firm</span><input id="d-firm" autocomplete="off"></label>
         </div>
         <div class="drow">
-          <label class="dfield"><span>Email <span style="font-weight:400;text-transform:none;color:#9aa9bd">— optional</span></span><input id="d-email" type="email" autocomplete="email" placeholder="you@firm.com"></label>
-          <label class="dfield"><span>Phone <span style="font-weight:400;text-transform:none;color:#9aa9bd">— optional</span></span><input id="d-phone" type="tel" autocomplete="tel" placeholder="+234…"></label>
+          <label class="dfield"><span>Country</span>
+            <select id="d-country" onchange="dSetDialCode()"></select>
+          </label>
+          <label class="dfield"><span>Phone / WhatsApp <span style="font-weight:700;text-transform:none;color:#fca5a5">— required</span></span><input id="d-phone" type="tel" autocomplete="tel" placeholder="Choose your country first"></label>
         </div>
+        <label class="dfield"><span>Email <span style="font-weight:400;text-transform:none;color:#86efac">— recommended</span></span><input id="d-email" type="email" autocomplete="email" placeholder="you@firm.com"></label>
         <p style="font-size:12.5px;color:#9aa9bd;line-height:1.6;margin:-2px 0 2px">
           Project, client, location and your name appear on the drawings and in the title block.
-          When you produce the document, these and the reach schedule are sent to IECS Africa so they can
-          support the design and follow up. Email and phone are optional and are only used for that.
+          When you produce the document, these and the reach schedule go to IECS Africa so they can support
+          the design and reach you about it — which is why a number is needed. An email address is strongly
+          recommended: it is how the drawings and any revision get back to you.
         </p>
       </div>
 
@@ -1031,7 +1035,7 @@ function show(page){
   // dimensioned sections; every other page reads better in a narrow column.
   var _wrap=document.querySelector('.wrap');
   if(_wrap) _wrap.classList.toggle('wide', page==='design');
-  if(page==='design'){ loadEngineeringData(); designCarryOver(); }
+  if(page==='design'){ loadEngineeringData(); dFillCountries(); designCarryOver(); }
   // Stop the auto-cycling cross-section animation whenever we leave the results
   // page so it isn't redrawing a hidden SVG forever (battery/CPU on mobile).
   if(page!=='results'&&simTimer){clearInterval(simTimer);simTimer=null;}
@@ -2330,6 +2334,39 @@ let designProduced = false;
 // rest is shown as context so the engineer can see what was brought over.
 let designCarried = null;
 
+/**
+ * Fill the country list and set the dialling code to match. The market runs
+ * well beyond Nigeria — the app already ships prefixes for twenty-three
+ * countries across Sub-Saharan Africa and the diaspora offices — so hard-coding
+ * +234 in the placeholder was wrong for most of the people it was shown to.
+ */
+function dFillCountries(){
+  const sel=document.getElementById('d-country');
+  if(!sel || sel.options.length) return;
+  const opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o;};
+  sel.appendChild(opt('','Select your country…'));
+  const g1=document.createElement('optgroup'); g1.label='Sub-Saharan Africa';
+  SSA.forEach(c=>g1.appendChild(opt(c,`${c}  ${PHONE_PREFIX[c]||''}`)));
+  sel.appendChild(g1);
+  const g2=document.createElement('optgroup'); g2.label='Elsewhere';
+  OTHERS.filter(c=>c!=='Other').forEach(c=>g2.appendChild(opt(c,`${c}  ${PHONE_PREFIX[c]||''}`)));
+  g2.appendChild(opt('Other','Other'));
+  sel.appendChild(g2);
+}
+
+function dSetDialCode(){
+  const c=(document.getElementById('d-country')||{}).value;
+  const el=document.getElementById('d-phone');
+  if(!el) return;
+  const prefix=PHONE_PREFIX[c];
+  el.placeholder = prefix ? `${prefix} …` : 'Include your country code';
+  if(!prefix) return;
+  const cur=el.value.trim();
+  // Only fill where nothing real has been typed, and never steal focus: doing
+  // so pops the on-screen keyboard mid-form on a phone.
+  if(cur==='' || Object.values(PHONE_PREFIX).some(p=>cur===p||cur===p+' ')) el.value=prefix+' ';
+}
+
 function designCarryOver(){
   const host=document.getElementById('d-carried');
   if(!host) return;
@@ -2787,6 +2824,20 @@ function designProduce(){
     m.textContent='Add at least one reach first.'; m.style.color='#fbbf24';
     return;
   }
+  // A contact number is required before the document is handed over. This is
+  // the one thing asked for that the engineer was not typing anyway, so it is
+  // asked once, here, after the work is done and the value is visible — not in
+  // front of the recommendation where the old form stood.
+  const phone=((document.getElementById('d-phone')||{}).value||'').replace(/[^\d]/g,'');
+  if(phone.length<7){
+    const m=document.getElementById('d-msg');
+    m.textContent='A phone or WhatsApp number is needed before the document is issued — IECS Africa use it to support the design.';
+    m.style.color='#fca5a5';
+    const el=document.getElementById('d-phone');
+    if(el){ el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'}); el.style.borderColor='#ef4444'; }
+    return;
+  }
+  const pel=document.getElementById('d-phone'); if(pel) pel.style.borderColor='';
   designProduced=true;
   designRender();
   designSendLead();
@@ -2811,7 +2862,7 @@ let _leadSent='';
 function designSendLead(){
   const g=id=>((document.getElementById(id)||{}).value||'').trim();
   const carried=designReaches.filter(r=>r.chosen);
-  const sig=designReaches.map(r=>`${r.name}|${r.Q}|${r.b}/${r.top}x${r.h}`).join(';')+'|'+g('d-proj');
+  const sig=designReaches.map(r=>`${r.name}|${r.Q}|${r.b}/${r.top}x${r.h}`).join(';')+'|'+g('d-proj')+'|'+g('d-phone');
   if(!sig || sig===_leadSent) return;               // nothing new to report
   _leadSent=sig;
   const n0=v=>Math.round(v).toLocaleString('en');
@@ -2819,6 +2870,7 @@ function designSendLead(){
     source:'design-tool',
     project:g('d-proj'), client:g('d-client'), location:g('d-loc'),
     name:g('d-eng'), company:g('d-firm'), email:g('d-email'), phone:g('d-phone'),
+    country:g('d-country'),
     reaches:designReaches.length,
     length_m:n0(designReaches.reduce((a,r)=>a+r.L,0)),
     area_m2:n0(carried.reduce((a,r)=>a+r.area,0)),
