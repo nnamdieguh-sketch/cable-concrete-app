@@ -1669,7 +1669,7 @@ function buildResults(){
   <!-- ── TOP BACK / ADJUST ROW ── -->
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
     <button class="bs" onclick="show('quiz')" style="font-size:13px;padding:8px 14px">← Adjust Answers</button>
-    <button class="bs" onclick="show('contact')" style="font-size:13px;padding:8px 14px">← Back to Contact</button>
+    <button class="bs" onclick="show('contact')" style="font-size:13px;padding:8px 14px">📨 Request a quote</button>
     <button class="bs no-print" onclick="shareApp('report')" style="font-size:13px;padding:8px 14px;margin-left:auto">📤 Share</button>
   </div>
 
@@ -1677,17 +1677,14 @@ function buildResults(){
   <div style="background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(239,68,68,.06));border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:flex-start;gap:12px">
     <span style="font-size:20px;flex-shrink:0">📋</span>
     <div>
-      <div style="font-size:13px;font-weight:700;color:#f59e0b;margin-bottom:4px">How to Get Your Report — Read This First</div>
-      <div style="font-size:12px;color:#e2e8f0;line-height:1.8">
-        Your full engineering report is below. Here's what to do:<br>
-        <span style="color:#86efac">①</span> <strong style="color:#fff">Review</strong> your recommended block and hydraulic data<br>
-        <span style="color:#4ade80">②</span> <strong style="color:#4ade80">⚡ Use the Mat Calculator</strong> — scroll down just below this card to calculate your exact mat quantities<br>
-        <span style="color:#86efac">③</span> <strong style="color:#fff">Scroll all the way down</strong> to Section 08 — Disclaimer &amp; Terms<br>
-        <span style="color:#86efac">④</span> <strong style="color:#fff">Tick all 5 agreement checkboxes</strong> at the bottom to unlock the report<br>
-        <span style="color:#86efac">⑤</span> <strong style="color:#fff">Click "Print Report &amp; Request Quote"</strong> — sends your quote request to IECS Africa and lets you print or save the report as a PDF
+      <div style="font-size:13px;font-weight:700;color:#4ade80;margin-bottom:4px">Your recommendation</div>
+      <div style="font-size:12.5px;color:#e2e8f0;line-height:1.8">
+        Below is the block this assessment points to, the comparison across all four, and the
+        hydraulic data behind it. When you are ready to size the channel and produce the
+        document, step 3 carries these answers forward.
+      </div>
       </div>
     </div>
-  </div>
 
   <div class="card">
     <div style="font-size:10px;color:#9aa9bd;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Recommended Block for Your Project</div>
@@ -1713,7 +1710,7 @@ function buildResults(){
       <div style="font-size:12px;color:#e2e8f0;line-height:1.7">
         <strong style="color:#f59e0b;display:block;margin-bottom:4px;font-size:13px">Two factors of safety govern this recommendation</strong>
         <strong style="color:#fff">(1) Hydraulic margin</strong> — quantified in <strong style="color:#fff">Section 02</strong> below: permissible velocity ÷ design velocity, computed against the Cable Concrete® Engineering Binder. For the full NCMA TEK 11-12A factor of safety, use the Channel Design &amp; Document Builder.<br><br>
-        <strong style="color:#fff">(2) Product compliance</strong> — set out in <strong style="color:#fff">Section 09</strong> below against the ACB Hydraulic Stability Standard. A high hydraulic margin computed against a non-compliant or partially-tested ACB product is <em>not</em> safe. Both factors must be satisfied independently before any ACB system — including a substitute proposed in lieu of Cable Concrete® — is approved for use on this project.
+        <strong style="color:#fff">(2) Product compliance</strong> — set out in <strong style="color:#fff">Section 08</strong> below against the ACB Hydraulic Stability Standard. A high hydraulic margin computed against a non-compliant or partially-tested ACB product is <em>not</em> safe. Both factors must be satisfied independently before any ACB system — including a substitute proposed in lieu of Cable Concrete® — is approved for use on this project.
       </div>
     </div>
   </div>
@@ -1722,12 +1719,13 @@ function buildResults(){
 
   <!-- Next step: turn this recommendation into an issued design document -->
   <div class="card no-print" style="border-color:rgba(37,99,235,.35);background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(37,99,235,.03))">
-    <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:6px">📐 Take this further — build the design document</div>
-    <p style="font-size:12.5px;color:#cbd5e1;line-height:1.7;margin-bottom:12px">
-      This report recommends a block. The design tool sizes the channel itself: enter each reach with its
-      design flow, gradient and section, and it returns the hydraulic design, a dimensioned cross-section
-      drawing and a quantity bill for every reach — with Cable Concrete® specified only where the hydraulics
-      support it, and reaches it cannot carry reported as such. Issued for your review and final approval.
+    <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:6px">Step 3 — design the channel and produce the document</div>
+    <p style="font-size:13px;color:#cbd5e1;line-height:1.7;margin-bottom:12px">
+      This page tells you which block. The next step sizes the channel itself: enter each reach with its
+      design flow, gradient and section, and the app returns the scope, the hydraulic design, dimensioned
+      drawings, the standard details, the installation sequence and the bill of quantities — as one
+      document for your review and approval.
+      <strong style="color:#e3eaf4">Your answers above are carried over,</strong> so nothing is asked twice.
     </p>
     <button class="bp" onclick="show('design')" style="background:#2563eb;box-shadow:0 6px 18px rgba(37,99,235,.4);font-size:14px" onmouseover="this.style.background='#1d4ed8'" onmouseout="this.style.background='#2563eb'">Open the Design &amp; Document Builder &rarr;</button>
   </div>
@@ -1804,28 +1802,23 @@ function buildResults(){
   </div>
   <div id="dt-content"></div>
 
-  <div class="sechdr"><div class="sn">03</div><h2 style="font-size:18px;font-weight:700;color:#fff">Anchoring &amp; Field Installation</h2></div>
-  <p style="font-size:11px;color:#9aa9bd;margin-bottom:10px">Source: Cable Concrete® Engineering Binder Part 6, Fact Sheet 6</p>
-  ${ANCHORS.map(([l,s])=>`<div class="ai"><div class="al">${l}</div><div style="font-size:12px;color:#cbd5e1;line-height:1.5">${s}</div></div>`).join('')}
-
-  <div class="sechdr"><div class="sn">04</div><h2 style="font-size:18px;font-weight:700;color:#fff">University Laboratory Test Data</h2></div>
-  <div style="background:linear-gradient(135deg,rgba(74,222,128,.06),rgba(34,197,94,.04));border:1px solid rgba(74,222,128,.2);border-radius:12px;padding:18px;margin-bottom:14px">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px">
-      <div><div style="font-size:16px;font-weight:700;color:#4ade80">University of Minnesota — St. Anthony Falls Laboratory</div>
-      <div style="font-size:11px;color:#9aa9bd;margin-top:2px">Project Report No. 434 · March 1999 · Independent university test</div></div>
-      <span class="pill g">✓ University Verified</span>
-    </div>
-    <div style="font-size:12px;color:#cbd5e1;background:rgba(0,0,0,.2);border-radius:6px;padding:10px;margin-bottom:10px;line-height:1.7">Both CC 35 and CC 45 OS systems performed well up to maximum facility capability (3.5 ft overtopping head). Failure was not induced — the test facility reached its limit before the blocks failed.</div>
-    ${["Both systems stable up to 3.5 ft overtopping — failure not induced","CC 35 peak shear: 38.5 lb/ft² at 19.0 ft/sec — system intact","CC 45 OS peak shear: 34.9 lb/ft² at 18.9 ft/sec — system intact","Geotextile (6.1 oz/yd² non-woven polypropylene) essential for subgrade retention","Vertical interblock offset consistently less than 1/4 inch","Always apply adequate factor of safety for site variability"].map(f=>`<div style="display:flex;gap:8px;font-size:12px;color:#cbd5e1;margin-bottom:4px"><span style="color:#22c55e;flex-shrink:0">✓</span>${f}</div>`).join('')}
+<div class="sechdr"><div class="sn">03</div><h2 style="font-size:18px;font-weight:700;color:#fff">Test Evidence</h2></div>
+  <div style="background:#111827;border:1px solid #1e3a5f;border-radius:12px;padding:16px 18px;margin-bottom:26px">
+    <p style="font-size:13.5px;color:#cbd5e1;line-height:1.75;margin-bottom:10px">
+      Full-size CC 35 and CC 45 OS survived four hours of continuous overtopping at the St Anthony Falls
+      Laboratory in 1999 without geotextile failure, block displacement or subgrade deformation —
+      <strong style="color:#fff">38.5 lb/ft² peak shear at 19.0 ft/s</strong>. Failure was not induced.
+    </p>
+    <p style="font-size:12.5px;color:#9aa9bd;line-height:1.7;margin-bottom:14px">
+      The full test record, the four-clause evidence schedule and what to require of any ACB supplier
+      are in the standards pack.
+    </p>
+    <button class="bs no-print" onclick="show('compliance')" style="font-size:13.5px">📑 What an ACB system must meet &rarr;</button>
   </div>
-  <div id="st-tabs" class="tabrow">
-    <button class="tab on" data-t="cc35" onclick="switchST('cc35')">CC 35 Test Runs (1–4)</button>
-    <button class="tab" data-t="cc45" onclick="switchST('cc45')">CC 45 OS Test Runs (5–8)</button>
-  </div>
-  <div id="st-content"></div>
-  <div style="font-size:11px;color:#9aa9bd;margin-top:6px">2:1 downstream slope · Silty clay (CL) · Non-woven 6.1 oz/yd² polypropylene geotextile</div>
 
-  <div class="sechdr"><div class="sn">05</div><h2 style="font-size:18px;font-weight:700;color:#fff">Why Cable Concrete®</h2></div>
+
+
+  <div class="sechdr"><div class="sn">04</div><h2 style="font-size:18px;font-weight:700;color:#fff">Why Cable Concrete®</h2></div>
   ${COMPS.map(([n,body],i)=>`<div class="comp" role="button" tabindex="0" aria-expanded="false" onclick="toggleComp(${i})" onkeydown="keyActivate(event)">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div style="font-size:15px;font-weight:700;color:#e2e8f0">${n}</div>
@@ -1834,121 +1827,30 @@ function buildResults(){
     <div class="comp-body" style="display:none;font-size:12px;color:#cbd5e1;line-height:1.6;margin-top:8px">${body}</div>
   </div>`).join('')}
 
-  <!-- ── SECTION 06: INSTALLATION PROCESS ── -->
-  <div class="sechdr"><div class="sn">06</div><h2 style="font-size:18px;font-weight:700;color:#fff">Installation Process Guide</h2></div>
-  <div style="background:rgba(245,158,11,.04);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:16px;margin-bottom:16px">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-      <span style="font-size:16px">⚠</span>
-      <strong style="font-size:13px;color:#f59e0b">This guide is for reference only. Improper installation voids all performance warranties.</strong>
-    </div>
-    <p style="font-size:12px;color:#b9c4d4;line-height:1.7">Cable Concrete® mats must be installed by trained and experienced personnel. IECS Africa strongly recommends engaging our certified installation teams for all projects. See Section 07 for details.</p>
+  <!-- ── SECTION 06: INSTALLATION & SPECIFICATION ── -->
+  <!-- The full sequence, the cable and clamp schedule and the material specs
+       used to be repeated here in full. They belong to the issued document,
+       not to a block recommendation, and keeping two copies meant correcting
+       the same clamp-spacing error twice. One copy now, in step 3. -->
+  <div class="sechdr"><div class="sn">05</div><h2 style="font-size:18px;font-weight:700;color:#fff">Installation &amp; Specification</h2></div>
+  <div style="background:#111827;border:1px solid #1e3a5f;border-radius:12px;padding:16px 18px;margin-bottom:26px">
+    <p style="font-size:13.5px;color:#cbd5e1;line-height:1.75;margin-bottom:12px">
+      The ten-step installation sequence, the anchor and clamp schedule, and the concrete, cable and
+      geotextile specifications are issued with the design document, where they sit alongside the
+      quantities they apply to. They are written to the Cable Concrete® Engineering Binder.
+    </p>
+    <p style="font-size:12.5px;color:#f59e0b;line-height:1.7;margin-bottom:14px">
+      ⚠ Mat performance depends on correct installation. Improper installation voids all performance
+      warranties and may void product warranty.
+    </p>
+    <button class="bp no-print" onclick="show('design')" style="background:#2563eb;box-shadow:0 6px 18px rgba(37,99,235,.4);font-size:14px">
+      📐 Open the design document &rarr;
+    </button>
   </div>
 
-  <!-- Cable & Rope Specification Table -->
-  <h3 style="font-size:15px;font-weight:700;color:#fff;margin-bottom:10px">Cable &amp; Rope Specifications — Per Engineering Binder</h3>
-  <div style="background:rgba(245,158,11,.04);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:12px;color:#b9c4d4;line-height:1.7">
-    <strong style="color:#f59e0b">Critical:</strong> Only use the cable grade specified for the block type. Substituting lower-grade wire rope or polyester rope for stainless steel in high-velocity or coastal applications significantly reduces system strength and corrosion resistance. Never splice or join cables on site — all cable must run continuously from mat edge to mat edge as factory-supplied.
-  </div>
-  <div class="twrap" style="margin-bottom:20px">
-    <table>
-      <thead>
-        <tr>
-          <th>Block</th>
-          <th>Cable Type</th>
-          <th>Specification</th>
-          <th>Diameter</th>
-          <th>Breaking Strength</th>
-          <th>Environment</th>
-          <th>Notes</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="hi">CC G2</td>
-          <td>302/304 Stainless Steel <em>or</em> Polyester Braided Rope</td>
-          <td>1×19 or braided</td>
-          <td>4 mm (5/32")</td>
-          <td>~1,800 lbs (SS) / ~1,200 lbs (polyester)</td>
-          <td style="color:#4ade80">Inland / low exposure</td>
-          <td style="color:#b9c4d4;font-size:10px">Polyester acceptable for permeable paving &amp; gentle slope applications only. Use SS in all channel applications.</td>
-        </tr>
-        <tr>
-          <td class="hi">CC 35</td>
-          <td>302/304 Stainless Steel Wire Rope</td>
-          <td>1×19 strand</td>
-          <td>4 mm (5/32")</td>
-          <td>3,300 lbs (1,500 kg)</td>
-          <td style="color:#60a5fa">Inland / moderate</td>
-          <td style="color:#b9c4d4;font-size:10px">Do NOT use galvanised wire rope — chloride pitting in tropical soils. Stainless steel mandatory.</td>
-        </tr>
-        <tr>
-          <td class="hi">CC 45</td>
-          <td>302/304 Stainless Steel Wire Rope</td>
-          <td>1×19 strand</td>
-          <td>4 mm (5/32")</td>
-          <td>3,300 lbs (1,500 kg)</td>
-          <td style="color:#f59e0b">Steep / high velocity</td>
-          <td style="color:#b9c4d4;font-size:10px">Inspect cable tension after first high-flow event. Re-tension any slack before backfill.</td>
-        </tr>
-        <tr>
-          <td class="hi">CC 70</td>
-          <td>302/304 Stainless Steel Wire Rope</td>
-          <td>1×19 strand</td>
-          <td>4.8 mm (3/16")</td>
-          <td>4,700 lbs (2,130 kg)</td>
-          <td style="color:#f87171">Coastal / extreme</td>
-          <td style="color:#b9c4d4;font-size:10px">Larger diameter cable — do not substitute 4mm. Coastal applications: inspect annually for crevice corrosion at clamp points.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
-    <div style="background:#111827;border:1px solid #1e2d42;border-radius:8px;padding:12px">
-      <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Clamping Hardware</div>
-      <div style="font-size:12px;color:#b9c4d4;line-height:1.7">Use only 302/304 stainless steel cable clamps (bulldog grips) at all mat-to-mat connections. Minimum 2 clamps per connection point. Torque to manufacturer specification — over-tightening crushes the 1×19 strand and reduces breaking strength by up to 30%.</div>
-    </div>
-    <div style="background:#111827;border:1px solid #1e2d42;border-radius:8px;padding:12px">
-      <div style="font-size:11px;color:#4ade80;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Field Cutting</div>
-      <div style="font-size:12px;color:#b9c4d4;line-height:1.7">Cut cable only with an angle grinder or approved cable cutter — never with bolt cutters, which crush and fray the strand. Immediately cap all cut ends with stainless steel ferrules or cable end caps to prevent unravelling and corrosion ingress.</div>
-    </div>
-  </div>
-
-  <!-- Installation Steps -->
-  <h3 style="font-size:15px;font-weight:700;color:#fff;margin-bottom:14px">Step-by-Step Installation Sequence</h3>
-  ${INSTALL_SEQ.map(([num,title,body])=>`
-    <div style="background:#111827;border:1px solid #1e3a5f;border-radius:12px;padding:16px;margin-bottom:10px">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-        <div style="flex-shrink:0;width:32px;height:32px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff">${num}</div>
-        <div style="font-size:15px;font-weight:700;color:#4ade80">Step ${num} — ${title}</div>
-      </div>
-      <div style="font-size:14px;color:#cbd5e1;line-height:1.8;padding-left:2px">${body}</div>
-    </div>`).join('')}
-
-  <!-- ── RESOURCES DOWNLOAD BAR ── -->
-  <div style="background:linear-gradient(135deg,#0f1e30,#1a2232);border:1px solid #1e2d42;border-radius:12px;padding:20px;margin:24px 0">
-    <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px">IECS Africa Resources</div>
-    <div style="font-size:12px;color:#9aa9bd;margin-bottom:16px">Product brochure, engineering presentation, and audio discussion — opens in a new tab.</div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px">
-      <a href="#" onclick="openModal('brochure');return false;" rel="noopener"
-        style="display:inline-flex;align-items:center;gap:8px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:#86efac;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none">
-        📄 Download Product Brochure
-      </a>
-      <a href="#" onclick="openModal('presentation');return false;" rel="noopener"
-        style="display:inline-flex;align-items:center;gap:8px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#22c55e;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none">
-        📊 View Engineering Presentation
-      </a>
-      <a href="https://drive.google.com/uc?export=download&id=1d9F3XW2LgXn3I43FqvvO2xBuzXszPzsf" target="_blank" rel="noopener"
-        style="display:inline-flex;align-items:center;gap:8px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);color:#a78bfa;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none">
-        🎙️ Discussions on Cable Concrete
-      </a>
-    </div>
-    <div style="font-size:11px;color:#9aa9bd;margin-top:12px;line-height:1.6">
-      All resources hosted at <strong style="color:#b9c4d4">www.cableconcrete.app</strong> · Update the brochure and presentation links in your website admin to point to the correct files.
-    </div>
-  </div>
 
   <!-- ── SECTION 07: IECS AFRICA INSTALLATION SERVICES ── -->
-  <div class="sechdr"><div class="sn">07</div><h2 style="font-size:18px;font-weight:700;color:#fff">Professional Installation by IECS Africa</h2></div>
+  <div class="sechdr"><div class="sn">06</div><h2 style="font-size:18px;font-weight:700;color:#fff">Professional Installation by IECS Africa</h2></div>
   <div style="background:linear-gradient(135deg,rgba(74,222,128,.08),rgba(34,197,94,.05));border:2px solid rgba(74,222,128,.3);border-radius:12px;padding:22px;margin-bottom:16px">
     <div style="font-size:19px;font-weight:700;color:#fff;margin-bottom:8px">We strongly recommend engaging IECS Africa as your installation contractor.</div>
     <p style="font-size:13px;color:#cbd5e1;line-height:1.7;margin-bottom:14px">
@@ -1972,7 +1874,7 @@ function buildResults(){
   </div>
 
   <!-- ── SECTION 08: DISCLAIMER & LIABILITY ── -->
-  <div class="sechdr"><div class="sn">08</div><h2 style="font-size:18px;font-weight:700;color:#fff">Disclaimer &amp; Limitation of Liability</h2></div>
+  <div class="sechdr"><div class="sn">07</div><h2 style="font-size:18px;font-weight:700;color:#fff">Disclaimer &amp; Limitation of Liability</h2></div>
   <div style="background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:18px;margin-bottom:16px;font-size:12px;color:#cbd5e1;line-height:1.9">
     <p style="margin-bottom:10px"><strong style="color:#e2e8f0">1. Engineering Responsibility.</strong> This report and the block recommendation contained herein are generated from a generalised assessment tool and do not constitute a certified engineering design. All recommendations must be reviewed, verified, and approved by a qualified registered civil or geotechnical engineer licensed in the relevant jurisdiction prior to procurement or construction.</p>
     <p style="margin-bottom:10px"><strong style="color:#e2e8f0">2. Installation Responsibility.</strong> IECS Africa and IECS Global Inc. Canada accept no liability whatsoever for the performance, failure, or consequences of any Cable Concrete® installation that is not carried out by IECS Africa or an IECS-approved and supervised contractor. This includes, without limitation, damage to property, loss of life, flooding, slope failure, or erosion resulting from incorrect installation, incorrect anchor depth, incorrect mat orientation, incorrect geotextile specification, or any deviation from the Cable Concrete® Engineering Binder.</p>
@@ -2028,31 +1930,10 @@ function buildResults(){
     </div>
   </div>
 
-  <!-- ── TERMS OF AGREEMENT CHECKBOX ── -->
-  <div style="background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.2);border-radius:8px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-    <div style="font-size:13px;color:#e2e8f0;font-weight:600">⬇ Almost there — tick all 5 boxes below to unlock your report</div>
-    <div style="font-size:11px;color:#9aa9bd">Then click "Print Report & Request Quote"</div>
-  </div>
-  <div style="background:#111827;border:2px solid rgba(74,222,128,.3);border-radius:12px;padding:20px;margin-bottom:20px" id="terms-box">
-    <h3 style="font-size:16px;font-weight:700;color:#fff;margin-bottom:10px">Terms of Agreement — Required</h3>
-    <p style="font-size:12px;color:#b9c4d4;margin-bottom:14px;line-height:1.7">By printing or sharing this report, the recipient acknowledges and agrees to the following terms:</p>
-    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
-      ${[
-        ["terms1","I have read and understood the Disclaimer & Limitation of Liability (Section 08) above."],
-        ["terms2","I acknowledge that this report is a preliminary assessment tool and not a certified engineering design."],
-        ["terms3","I understand that IECS Africa and IECS Global Inc. Canada bear no liability for installations not carried out by IECS Africa or an IECS-approved contractor."],
-        ["terms4","I agree to engage a qualified registered engineer to review, certify, and stamp any design derived from this report before construction commences."],
-        ["terms5","I have noted IECS Africa's recommendation to use their installation services, and understand that product performance warranties are conditional on IECS Africa installation."],
-      ].map(([id,text])=>`
-        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer">
-          <input type="checkbox" id="${id}" onchange="checkTerms()" style="width:16px;height:16px;flex-shrink:0;margin-top:2px;accent-color:#4ade80">
-          <span style="font-size:12px;color:#e2e8f0;line-height:1.6">${text}</span>
-        </label>`).join('')}
-    </div>
-    <div id="terms-status" style="font-size:12px;color:#9aa9bd;padding:10px;background:rgba(0,0,0,.2);border-radius:6px;text-align:center">
-      ☐ Please confirm all five terms above before printing or sharing this report.
-    </div>
-  </div>
+  <!-- The five-checkbox agreement moved to the end of the design document as a
+       single tick. This page recommends a block; it does not issue a design,
+       so it carries the disclaimer above and nothing to sign. -->
+
 
   <!-- ── WATERMARK / FOOTER ── -->
   <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 12px">
@@ -2063,7 +1944,7 @@ function buildResults(){
     <button class="bs" onclick="resetApp()">↺ Start again</button>
   </div>
   <div class="no-print" style="font-size:11px;color:#9aa9bd;text-align:center;line-height:1.8;background:rgba(74,222,128,.04);border:1px solid rgba(74,222,128,.1);border-radius:8px;padding:10px;margin-bottom:20px">
-    Confirm all five Terms of Agreement above before printing. Print or save this report as a PDF for your records. A quote is optional — request one when you want a price.
+    This is a block recommendation, not a certified design — see the disclaimer above. Print or save it as a PDF for your records. A quote is optional; request one when you want a price.
   </div>
   <div style="border-top:1px solid #1e2d42;padding-top:16px;margin-top:8px;text-align:center">
     <div style="font-size:11px;color:#9aa9bd;line-height:1.9">
@@ -2087,21 +1968,6 @@ function buildResults(){
   initBA(bl.c);
 }
 
-function checkTerms(){
-  const all=['terms1','terms2','terms3','terms4','terms5'].every(id=>{
-    const el=document.getElementById(id);return el&&el.checked;
-  });
-  const st=document.getElementById('terms-status');
-  const box=document.getElementById('terms-box');
-  if(st){
-    st.textContent=all
-      ? '✓ All terms confirmed. You may now print or share this report.'
-      : '☐ Please confirm all five terms above before printing or sharing this report.';
-    st.style.color=all?'#22c55e':'#9aa9bd';
-    st.style.background=all?'rgba(34,197,94,.08)':'rgba(0,0,0,.2)';
-  }
-  if(box) box.style.borderColor=all?'rgba(34,197,94,.4)':'rgba(74,222,128,.3)';
-}
 
 // ── ACBS VALIDATION PROTOCOL BUTTONS ──────────────────────────────────────────
 // Build the RFQ body using whatever lead context we already captured, so the
@@ -2225,14 +2091,10 @@ function setSimTab(t,btn){
 }
 
 function printReport(){
-  const all=['terms1','terms2','terms3','terms4','terms5'].every(id=>{
-    const el=document.getElementById(id);return el&&el.checked;
-  });
-  if(!all){
-    alert('Please tick all five Terms of Agreement before submitting.');
-    document.getElementById('terms-box')?.scrollIntoView({behavior:'smooth'});
-    return;
-  }
+  // No agreement to tick here any more. This page recommends a block; it does
+  // not issue a design, and the disclaimer above says so on every printed copy.
+  // The one tick that matters sits at the end of the design document, which is
+  // what actually gets issued.
 
   // Update button only — lead already captured at form submission
   if(eng){
