@@ -151,3 +151,87 @@ export function sfVerdict(SF, target = 1.5){
   if (SF >= 1.0)          return 'Stable but below target';
   return 'Below unity — not stable';
 }
+
+// ── IECS STABILITY METHOD ────────────────────────────────────────────────────
+// Reverse-engineered from the output of IECS's own quote tool at
+// cableconcrete.com (version 2017.01), which is the benchmark an IECS engineer
+// will check a design against. Every constant below is fixed by their
+// published figures, not chosen here; the regression in validate.mjs holds
+// this to their five-block output.
+//
+// Their tool differs from the bare TEK 11-12A moment balance in four ways that
+// matter, and each one makes it more conservative:
+//
+//   1. Bed shear is gamma*y*S on the MAXIMUM depth, not gamma*R*S on the
+//      hydraulic radius. On the case we tested that is 25% more load.
+//   2. Side shear is a fixed 0.76 of bed shear, and the side is checked
+//      separately. Their own constant, shearStressSideC.
+//   3. Sliding is computed as well as overturning, after "Design of Small
+//      Dams" (USBR). On every block of the case we tested, SLIDING GOVERNS —
+//      overturning runs two to three times higher. A tool that reports only
+//      overturning reports the wrong number.
+//   4. Drag carries the full bed shear over the block's plan area plus a
+//      protrusion term; lift carries 0.326 of it plus the same protrusion.
+//
+// The 0.280 and 0.326 coefficients are empirical fits to their published
+// output. Their derivation is not public — the disclaimer says the equations
+// are "calibrated using laboratory studies conducted at University of
+// Minnesota, Colorado State, University of Windsor". They reproduce CC 35,
+// CC 45 and CC 70 to within half a percent, which is the range this market
+// supplies.
+const IECS_SIDE_SHEAR = 0.76;    // tau_side / tau_bed
+const IECS_CD         = 0.280;   // protrusion drag coefficient
+const IECS_CL         = 0.326;   // share of plan shear carried as lift
+
+/**
+ * Four factors of safety for one block: overturning and sliding, bed and side.
+ *
+ * @param o.tauBed   bed shear, Pa — gamma * y * S
+ * @param o.V        mean velocity, m/s
+ * @param o.y        flow depth, m         @param o.S0  bed slope (tangent)
+ * @param o.Z        side slope, Z:1       @param o.phi subgrade friction angle, degrees
+ * @param o.b        block base width, m   @param o.bT  block top width, m
+ * @param o.h        block thickness, m    @param o.W   block weight in air, N
+ * @param o.l1..l4   moment arms, m — IECS Table 2
+ * @param o.dZ       protrusion, m
+ */
+export function iecsStability(o){
+  const { tauBed, V, S0, Z, phi, b, bT, h, W, l1, l2, l3, l4, dZ = 0.0127 } = o;
+  const th0 = Math.atan(S0), th1 = Math.atan(1/Z), tanPhi = Math.tan(phi*Math.PI/180);
+  const tauSide = tauBed * IECS_SIDE_SHEAR;
+
+  // Submerged weight: buoyancy acts on the unit's full frustum envelope, which
+  // is what reproduces their figures to a tenth of a newton.
+  const A1 = b*b, A2 = bT*bT;
+  const vol = (h/3) * (A1 + A2 + Math.sqrt(A1*A2));
+  const Ws  = W - vol * 1000 * 9.81;
+
+  const plan = b*b;
+  const prot = IECS_CD * 0.5 * 1000 * V*V * dZ * b;   // protrusion drag and lift
+  const F = tau => ({ D: tau*plan + prot, L: IECS_CL*tau*plan + prot });
+  const bed = F(tauBed), side = F(tauSide);
+
+  // Overturning about the unit's downstream edge. The destabilising gravity
+  // moment uses the BED slope on both faces — a unit on the bank is tipped
+  // downstream by the channel's fall, not by the batter it sits on; the batter
+  // only reduces the stabilising normal component through cos(th1).
+  const ot = (th, f) => (Ws*Math.cos(th)*l2) /
+                        (Ws*Math.sin(th0)*l1 + f.D*l3 + f.L*l4);
+
+  // Sliding. On the bank the driving force is the vector sum of the downslope
+  // weight component and the drag, which acts along the channel.
+  const slBed  = ((Ws*Math.cos(th0) - bed.L) * tanPhi) /
+                 (Ws*Math.sin(th0) + bed.D);
+  const slSide = ((Ws*Math.cos(th1) - side.L) * tanPhi) /
+                 Math.hypot(Ws*Math.sin(th1), Ws*Math.sin(th0) + side.D);
+
+  const r = { otBed: ot(th0, bed), otSide: ot(th1, side), slBed, slSide,
+              tauBed, tauSide, Ws, W, vol,
+              FdBed: bed.D, FlBed: bed.L, FdSide: side.D, FlSide: side.L };
+  r.governing = Math.min(r.otBed, r.otSide, r.slBed, r.slSide);
+  r.mode = r.governing === r.slSide ? 'sliding, side slope'
+         : r.governing === r.slBed  ? 'sliding, bed'
+         : r.governing === r.otSide ? 'overturning, side slope'
+         : 'overturning, bed';
+  return r;
+}

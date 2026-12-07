@@ -664,8 +664,16 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
           TEK 11-12A assumes 6–13 mm; 12.7 mm is the conservative end and the value IECS's own tool
           defaults to. It drives the additional drag and lift, and on light blocks it dominates.
         </p>
+        <label class="dfield"><span>Subgrade friction angle φ (degrees)</span>
+          <input id="d-phi" type="number" value="30" min="5" max="55" step="0.5" oninput="this.dataset.touched='1'"></label>
+        <p style="font-size:13px;color:#c3cedd;line-height:1.6;margin:-4px 0 12px">
+          Drives sliding resistance, which governs almost every design. Dense sand or gravel 35–40°,
+          medium sand 30–35°, silty sand 28–32°, stiff clay 25–28°, firm clay 20–25°,
+          <strong style="color:#e3eaf4">soft alluvial gully clay 15–20°</strong>. The subgrade choice
+          below sets it; override it with a tested value where you have one.
+        </p>
         <label class="dfield"><span>Subgrade condition</span>
-          <select id="d-soil">
+          <select id="d-soil" onchange="dSoilChanged()">
             <option value="good">Good soil / gentle — anchor every mat width (2.44 m), 2 per mat</option>
             <option value="poor">Poor soil / steep — anchor every half mat width (1.22 m), 8 per mat</option>
           </select>
@@ -2389,7 +2397,7 @@ function designCarryOver(){
   const slopeIdx=answers[1];                     // Q2: slope ratio
   const poor = soilIdx===2 || soilIdx===3;       // soft/expansive clay, or unstable
   const sel=document.getElementById('d-soil');
-  if(sel && soilIdx!==null && !designCarried) sel.value = poor ? 'poor' : 'good';
+  if(sel && soilIdx!==null && !designCarried){ sel.value = poor ? 'poor' : 'good'; dSoilChanged(); }
   designCarried={soilIdx,slopeIdx};
   const soilTxt = soilIdx===null ? null : QS[3].opts[soilIdx].t;
   const slopeTxt = slopeIdx===null ? null : QS[1].opts[slopeIdx].t;
@@ -2435,7 +2443,12 @@ function _dMid(s){
 function dBlocks(steep){
   const tbl=steep?STEEP:MILD, perm={};
   tbl.forEach(r=>perm[r.b]=parseFloat(r.am));
-  return ['CCG2','CC35','CC45','CC70'].map(k=>({
+  // CC G2 is a paving material — walkways, access roads, gentle overland flow.
+  // It carries no revetment stability data and must not be offered as a channel
+  // lining: left in the list it was being selected on the velocity screen alone
+  // while the heavier revetment blocks were failing the stability check, which
+  // is exactly backwards.
+  return ['CCG2','CC35','CC45','CC70'].filter(k=>B[k].duty!=='paving').map(k=>({
     id:k, name:B[k].name, vPerm:perm[k], tauC:_dMid(B[k].sh), n:_dMid(B[k].nc), t:_dMid(B[k].h)/1000
   }));
 }
@@ -2600,14 +2613,28 @@ function downloadDesignDocx(){
       r.chosen?r.chosen.bk.name:'Not carried',
       r.fos?r.fos.SF.toFixed(2):(r.chosen?'n/a':'—')]));
   b+=_h('5  Stability',1);
-  b+=_p('The factor of safety is the NCMA TEK 11-12A moment balance about the block’s downstream '
-    +'edge at incipient failure, where failure is loss of intimate contact with the subgrade. Moment '
-    +'arms, submerged weights and critical shear are IECS’s published Table 2 values. The method '
-    +'credits nothing for inter-block restraint, the cables, mechanical anchors or vegetation, and TEK '
-    +'states it is conservative by 20–50% besides, so the figures below understate the installed system.');
+  b+=_p('Stability follows the method in IECS’s own design tool, so that the figures here reconcile '
+    +'with the manufacturer’s. Four factors of safety are computed for every reach: overturning and '
+    +'sliding, each on the bed and on the side slope. Overturning is the NCMA TEK 11-12 / HEC-23 moment '
+    +'balance about the unit’s downstream edge; sliding follows the theory of dams in the US Bureau of '
+    +'Reclamation’s Design of Small Dams. Bed shear is taken on the maximum flow depth, gamma·y·S, and '
+    +'side shear at 0.76 of it. Moment arms and submerged weights are IECS’s published values. The '
+    +'method credits nothing for inter-block restraint, the cables, the anchors or vegetation.');
+  b+=_p('Sliding on the side slope governs in nearly every case, at between a half and a third of the '
+    +'overturning figure. A design checked on overturning alone is checked on the wrong number.');
+  b+=_p('Acceptance here is stricter than the manufacturer’s. IECS publish a minimum of 1.0 and an '
+    +'optimum of 1.5. This design requires '+FOS_MIN.toFixed(1)+' as a minimum and targets '
+    +FOS_OPT.toFixed(1)+'. The margin covers the soft alluvial subgrades this market lines gullies in, '
+    +'which deform under load and cost the mat the intimate contact the method assumes; the thinner '
+    +'hydrological record behind the design flow; and the practical difficulty of returning to a failed '
+    +'revetment. Subgrade friction angle is stated per reach and is the single input the sliding result '
+    +'is most sensitive to.');
   for(const r of carried){
-    if(r.fos) b+=_p(`${r.name}: FoS ${r.fos.SF.toFixed(2)} on ${r.chosen.bk.name}, critical shear `
-      +`${Math.round(r.fos.tauC)} Pa, η₀ ${r.fos.n0.toFixed(3)}, ΔZ ${(r.dZ*1000).toFixed(1)} mm.`,{after:60});
+    if(r.fos) b+=_p(`${r.name}: governing factor of safety ${r.fos.SF.toFixed(2)} on ${r.chosen.bk.name}, `
+      +`by ${r.fos.mode}. Overturning ${r.fos.otBed.toFixed(2)} bed and ${r.fos.otSide.toFixed(2)} side; `
+      +`sliding ${r.fos.slBed.toFixed(2)} bed and ${r.fos.slSide.toFixed(2)} side. Bed shear `
+      +`${Math.round(r.fos.tauBed)} Pa, side ${Math.round(r.fos.tauSide)} Pa, subgrade friction `
+      +`${r.fos.phi}°, protrusion ΔZ ${(r.dZ*1000).toFixed(1)} mm.`,{after:60});
     else b+=_p(`${r.name}: no factor of safety. ${r.chosen.bk.name} is a paving material and IECS `
       +`publish no stability data for it; the velocity and shear screen is the appropriate check.`,{after:60});
   }
@@ -2763,42 +2790,86 @@ function dTauC(blockId, S){
 }
 
 /** Table 1 of TEK 11-12A. Returns null where IECS publish no data for the block. */
-function dFoS(blockId, tauDes, V, S, Z, dZ){
+// ── IECS STABILITY ───────────────────────────────────────────────────────────
+// Mirrors iecsStability() in design/engine.mjs, which carries a regression
+// against the manufacturer's own quote tool at cableconcrete.com. Four factors
+// of safety — overturning and sliding, bed and side slope. Read the engine for
+// why each constant is what it is.
+//
+// Our acceptance is deliberately stricter than theirs. IECS print "Minimum FOS
+// >1.0, Optimum FOS >1.5" on their output, which is reasonable for the ground
+// their tool was calibrated on. It is not reasonable here: this market lines
+// gullies cut in soft alluvial clay, where the subgrade deforms and the mat
+// loses the intimate contact the whole method assumes, hydrology is thinner,
+// and a failed revetment is rarely revisited. The difference is a stated
+// policy, printed with its reason, not a quiet thumb on the scale.
+const FOS_MIN = 1.5, FOS_OPT = 2.0;          // ours
+const IECS_FOS_MIN = 1.0, IECS_FOS_OPT = 1.5; // theirs, for comparison
+const IECS_SIDE_SHEAR = 0.76, IECS_CD = 0.280, IECS_CL = 0.326;
+
+/** Friction angle in degrees for the subgrade the engineer selected. */
+/** Subgrade choice sets the friction angle until the engineer overrides it. */
+function dSoilChanged(){
+  const sel=document.getElementById('d-soil'), el=document.getElementById('d-phi');
+  if(!sel||!el) return;
+  if(el.dataset.touched==='1') return;
+  el.value = sel.value==='poor' ? 20 : 30;
+}
+
+function dPhi(){
+  const el=document.getElementById('d-phi');
+  const v=el?parseFloat(el.value):NaN;
+  return isFinite(v)&&v>0&&v<60 ? v : 30;
+}
+
+function dStability(blockId, y, V, S, Z, dZ, phi){
   const key=IECS_KEY[blockId]; if(!key||!IECSB||!IECSB[key]) return null;
-  const tauC=dTauC(blockId,S); if(!tauC) return null;
+  const gm=GEOM&&GEOM[blockId]; if(!gm||!gm.wtMin||!gm.thkMin) return null;
+  if(!(Z>0)) return null;                      // vertical sides: not this method
   const g=IECSB[key];
   const l1=g.L1/1000, l2=g.L2/1000, l3=g.L3/1000, l4=g.L4/1000;
-  const Ws=g.wSub*9.81;                       // N
-  // IECS's L2 is half the BLOCK WIDTH, so their basis is flow aligned with the
-  // block; the drag width is 2*l2 accordingly. TEK allows the plan diagonal
-  // instead where alignment is uncertain, which is a harsher reading.
-  const bu=2*l2;
-  const th0=Math.atan(S), th1=Math.atan(1/(Z>0?Z:1e-6));
-  // a_theta is sqrt(cos^2(th1) - sin^2(th0)). As the face approaches vertical
-  // cos(th1) goes to zero and the radicand turns negative at any bed slope, so
-  // substituting a negligible side slope returns NaN rather than an answer —
-  // and NaN travels straight onto the drawing. A vertical-sided section is
-  // outside this method, so report no factor of safety instead of a number.
-  if(Math.pow(Math.cos(th1),2) <= Math.pow(Math.sin(th0),2)) return null;
-  const aTh=Math.sqrt(Math.pow(Math.cos(th1),2)-Math.pow(Math.sin(th0),2));
-  const th=Math.atan(Math.tan(th0)/Math.tan(th1));
-  const n0=tauDes/tauC, r43=l4/l3, r21=l2/l1, root=Math.sqrt(1-aTh*aTh);
-  const beta=Math.atan(Math.cos(th0+th)/(((r43+1)*root)/(n0*r21)+Math.sin(th0+th)));
-  const n1=((r43+Math.sin(th0+th+beta))/(r43+1))*n0;
-  const delta=Math.PI/2-beta-th;
-  const Fd=0.5*dZ*bu*1000*V*V, Fl=Fd;
-  const SF=(r21*aTh)/(root*Math.cos(beta)+n1*r21+(l3*Fd*Math.cos(delta)+l4*Fl)/(l1*Ws));
-  return { SF, tauC, n0, beta:beta*180/Math.PI, delta:delta*180/Math.PI, Fd, Ws };
+  const b=gm.botMM/1000, bT=gm.topMM/1000, h=gm.thkMin/1000;
+  const pitch=dBlockPitch(blockId);
+  const W=gm.wtMin*pitch*pitch*9.81;           // minimum block weight, N
+
+  const th0=Math.atan(S), th1=Math.atan(1/Z), tanPhi=Math.tan(phi*Math.PI/180);
+  const tauBed=GAMMA_W*y*S, tauSide=tauBed*IECS_SIDE_SHEAR;
+
+  const A1=b*b, A2=bT*bT;
+  const vol=(h/3)*(A1+A2+Math.sqrt(A1*A2));
+  const Ws=W - vol*1000*9.81;                  // buoyancy on the frustum envelope
+
+  const plan=b*b, prot=IECS_CD*0.5*1000*V*V*dZ*b;
+  const F=t=>({D:t*plan+prot, L:IECS_CL*t*plan+prot});
+  const bed=F(tauBed), side=F(tauSide);
+
+  const ot=(th,f)=>(Ws*Math.cos(th)*l2)/(Ws*Math.sin(th0)*l1 + f.D*l3 + f.L*l4);
+  const slBed=((Ws*Math.cos(th0)-bed.L)*tanPhi)/(Ws*Math.sin(th0)+bed.D);
+  const slSide=((Ws*Math.cos(th1)-side.L)*tanPhi)/
+               Math.hypot(Ws*Math.sin(th1), Ws*Math.sin(th0)+side.D);
+
+  const r={otBed:ot(th0,bed), otSide:ot(th1,side), slBed, slSide,
+           tauBed, tauSide, Ws, W, phi, dZ};
+  r.SF=Math.min(r.otBed,r.otSide,r.slBed,r.slSide);
+  r.mode = r.SF===r.slSide ? 'sliding on the side slope'
+         : r.SF===r.slBed  ? 'sliding on the bed'
+         : r.SF===r.otSide ? 'overturning on the side slope'
+         : 'overturning on the bed';
+  return r;
+}
+
+function dSFVerdict(SF){
+  if(SF>=FOS_OPT)      return {t:'Meets our target unanchored', c:'#4ade80',
+    n:'The mat carries this reach on its own weight. Anchorage remains scheduled as additional security.'};
+  if(SF>=FOS_MIN)      return {t:'Acceptable unanchored', c:'#86efac',
+    n:'Above our minimum without crediting the anchors, which are scheduled in addition.'};
+  if(SF>=IECS_FOS_MIN) return {t:'Anchorage required', c:'#f59e0b',
+    n:'Stable unanchored but below our minimum. The deficit is made up by the anchor grid scheduled in the bill, which this calculation credits at zero. Confirm the anchor density against the target with IECS Africa.'};
+  return {t:'Anchorage essential — refer to IECS', c:'#ef4444',
+    n:'Below unity unanchored: the mat alone does not hold this reach. It is not a case for a standard anchor grid. Take the reach to IECS Africa for an engineered anchored design, or change the geometry, gradient or subgrade.'};
 }
 
 /** TEK 11-12A: 1.3–1.5 where the hydraulics are well understood. */
-function dSFVerdict(SF){
-  if(SF>=1.5) return {t:'Meets target', c:'#4ade80'};
-  if(SF>=1.3) return {t:'Within the 1.3–1.5 band', c:'#86efac'};
-  if(SF>=1.0) return {t:'Stable but below target', c:'#fbbf24'};
-  return {t:'Below unity — not stable', c:'#f87171'};
-}
-
 function designClear(){
   designReaches=[]; designProduced=false;
   document.getElementById('d-out').innerHTML='';
@@ -2936,15 +3007,42 @@ function designAddReach(){
 
   // Depth and velocity depend on the block's own roughness, so solve per block
   // and keep the lightest that passes on both criteria and contains the flow.
+  const phi=dPhi();
+  const dZsel=(parseFloat(g('d-dz'))||12.7)/1000;
   let chosen=null, trial=[];
   for(const bk of blocks){
     const y=dNormalDepth(b,z,S,bk.n,Q);
     const f=dFlowAt(b,y,z,S,bk.n);
     const sel=dSelect([bk],f.V,f.tau)[0];
     const contains = y<=h;
-    trial.push({bk,y,f,sel,contains});
-    if(!chosen && sel.ok && contains) chosen={bk,y,f,sel};
+    // Stability now decides, alongside the velocity and shear screen. On every
+    // case checked against the manufacturer's tool sliding on the side slope
+    // governs, and it is two to three times harsher than overturning — a block
+    // picked on the screen alone is picked on the wrong number.
+    // Stability is reported, not used as a veto. The binder is explicit that
+    // the published velocity and shear limits are for UNANCHORED mats, and
+    // that anchorage is the engineer's instrument for making up the balance:
+    // "the number of anchors per mat all depends on the current and target
+    // FOS". Rejecting every block that falls short of the target unanchored
+    // would reject almost every real channel, including ones IECS themselves
+    // would supply — it would also hide the fact that anchorage is the answer.
+    const st=dStability(bk.id,y,f.V,S,z,dZsel,phi);
+    trial.push({bk,y,f,sel,contains,st});
   }
+
+  // Selection ladder. The blocks are in ascending weight, so "first" is always
+  // the lightest that qualifies.
+  //
+  // Choosing the lightest block that merely clears the velocity and shear
+  // screen is how this tool came to recommend CC 35 at a governing factor of
+  // safety of 0.99 while CC 70 would have given 1.47 on the same reach. The
+  // screen is a necessary check, not a sufficient one: stability decides
+  // between the blocks that pass it.
+  const viable=trial.filter(t=>t.sel.ok && t.contains);
+  chosen = viable.find(t=>t.st && t.st.SF>=FOS_MIN)        // meets our minimum
+        || viable.find(t=>t.st && t.st.SF>=IECS_FOS_MIN)   // stable unanchored
+        || viable[viable.length-1]                          // heaviest that passes
+        || null;
 
   const fb=dFreeboard(Q), H=h+fb;
   const P=_dPerim(b,H,z), area=P*L;
@@ -2962,14 +3060,14 @@ function designAddReach(){
   const clamps=Math.ceil(jointLen/CLAMP_C);
 
   // NCMA factor of safety on the selected block, where IECS publish the data.
-  const dZ=(parseFloat(g('d-dz'))||12.7)/1000;
-  const fos = chosen ? dFoS(chosen.bk.id, chosen.f.tau, chosen.f.V, S, z, dZ) : null;
+  const dZ=dZsel;
+  const fos = chosen ? chosen.st : null;
 
   designReaches.push({
     dZ, fos,
     name:g('d-name')||`Reach ${designReaches.length+1}`,
     ch:`${g('d-ch1')} – ${g('d-ch2')}`, L, b, top, h, z, S, Q,
-    fb, H, P, area, spacing, across, along, mats, anchors, clamps, jointLen, chosen, trial, steep
+    fb, H, P, area, spacing, across, along, mats, anchors, clamps, jointLen, chosen, trial, steep, phi
   });
   say(chosen ? `Added — ${chosen.bk.name} at margin ${chosen.sel.margin.toFixed(2)}. Enter the next reach, or print.`
              : 'Added — no standard block carries this reach; see the note.', chosen?'#86efac':'#fbbf24');
@@ -3164,7 +3262,7 @@ function dSection(r, meta){
   tl(bx+14,0,`TYPICAL CROSS-SECTION — ${r.name}`,{b:true,sz:10});
   tl(bx+14,1,`Chainage ${r.ch} · Trapezoidal 1V:${r.z.toFixed(2)}H · ${r.chosen.bk.name}`);
   tl(bx+14,2,`Q ${r.Q} m³/s · V ${r.chosen.f.V.toFixed(2)} m/s · S ${(r.S*100).toFixed(2)}%`
-    +` · margin ${r.chosen.sel.margin.toFixed(2)}${r.fos?' · FoS '+r.fos.SF.toFixed(2):''}`);
+    +` · margin ${r.chosen.sel.margin.toFixed(2)}${r.fos?' · FoS '+r.fos.SF.toFixed(2)+' ('+r.fos.mode.replace('sliding on the ','sl. ').replace('overturning on the ','ot. ')+')':''}`);
   tl(bx+14,3,`Lining shown diagrammatically — unit size and count not to scale; see the mat sheet. Dimensions in metres.`,{sz:7.5,f:'#5a574f'});
   tl(c1+14,0,M.project||'',{b:true,sz:9.5});
   tl(c1+14,1,M.client?'Client: '+M.client:'',{sz:8.5});
@@ -3682,7 +3780,7 @@ function designRender(){
 
   if(designReaches.length){
   h+=`<div class="sechdr"><div class="sn">04</div><h2 style="font-size:19px;font-weight:700;color:#fff">Hydraulic design — reach schedule</h2></div>
-  <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section &amp; side slope</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>Margin</th><th>Factor of safety</th><th class="no-print" style="width:46px"></th></tr></thead><tbody>`;
+  <div class="twrap"><table><thead><tr><th>Reach</th><th>Chainage</th><th>Length</th><th>Section &amp; side slope</th><th>Q</th><th>Depth</th><th>V</th><th>Shear</th><th>Lining</th><th>Margin</th><th>Governing FoS</th><th class="no-print" style="width:46px"></th></tr></thead><tbody>`;
   for(const [ri,r] of designReaches.entries()){
     const c=r.chosen;
     h+=`<tr><td class="hi">${esc(r.name)}</td><td>${esc(r.ch)}</td><td>${r.L} m</td>
@@ -3703,7 +3801,11 @@ function designRender(){
 
   const none=designReaches.filter(r=>!r.chosen);
   if(none.length) h+=`<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:8px;padding:12px 14px;margin:12px 0;font-size:14.5px;color:#fcd34d;line-height:1.65">
-    ⚠ ${none.map(r=>esc(r.name)).join(', ')} — no standard block carries the flow within the stated depth. Deepen or widen the section, flatten the gradient, or specify an engineered anchored design with IECS Africa.</div>`;
+    ⚠ ${none.map(r=>esc(r.name)).join(', ')} — no block supplied in this market meets the acceptance criteria within the stated depth.
+    Deepen or widen the section, flatten the gradient, or improve the subgrade to raise the friction angle.
+    Where the geometry cannot change, IECS manufacture <strong style="color:#fcd34d">CC 90</strong> — an 802 mm unit at
+    90 lb/sf, roughly six times the weight of CC 35 — which is not produced for this market at present but can be
+    discussed with IECS Africa. Anchored designs are also outside what this tool screens.</div>`;
   }
 
   if(levels.length>=2){
@@ -3726,19 +3828,41 @@ function designRender(){
     h+=sheet(`Typical cross-section — ${r.name}`,
              `${r.ch} · 1V:${r.z.toFixed(2)}H · ${c.bk.name}`, dSection(r,N));
     if(r.fos){
-      const v=dSFVerdict(r.fos.SF);
+      const v=dSFVerdict(r.fos.SF), F=r.fos;
+      const cell=(lab,val)=>`<td><div style="font-size:11px;color:#9aa9bd;text-transform:uppercase;letter-spacing:.05em">${lab}</div>
+        <div style="font-size:17px;font-weight:700;color:${val===F.SF?v.c:'#e3eaf4'}">${val.toFixed(2)}</div></td>`;
       h+=`<div class="card" style="border-color:${v.c}40;margin-bottom:12px">
-        <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px">
-          <div style="font-size:34px;font-weight:900;line-height:1;color:${v.c}">${r.fos.SF.toFixed(2)}</div>
+        <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px">
+          <div style="font-size:34px;font-weight:900;line-height:1;color:${v.c}">${F.SF.toFixed(2)}</div>
           <div><div style="font-size:14px;font-weight:700;color:${v.c}">${v.t}</div>
-          <div style="font-size:12.5px;color:#c3cedd">NCMA TEK 11-12A factor of safety against loss of intimate contact</div></div>
+          <div style="font-size:12.5px;color:#c3cedd">Governed by ${F.mode}</div></div>
         </div>
+        <div style="font-size:13px;color:${v.c};line-height:1.65;margin-bottom:10px">${v.n}
+        </div>
+        <div class="twrap" style="margin-bottom:10px"><table><thead><tr>
+          <th>Overturning, bed</th><th>Overturning, side</th><th>Sliding, bed</th><th>Sliding, side</th>
+        </tr></thead><tbody><tr>
+          ${cell('',F.otBed)}${cell('',F.otSide)}${cell('',F.slBed)}${cell('',F.slSide)}
+        </tr></tbody></table></div>
+        ${(()=>{const alt=r.trial.filter(t=>t.st&&t.sel.ok&&t.contains);
+          if(alt.length<2) return '';
+          return `<div class="twrap" style="margin-bottom:10px"><table>
+            <thead><tr><th>If you went heavier</th><th>Governing FoS</th><th>Governed by</th><th>Mass</th></tr></thead>
+            <tbody>${alt.map(t=>`<tr${t.bk.name===c.bk.name?' style="background:rgba(74,222,128,.07)"':''}>
+              <td class="hi">${esc(t.bk.name)}${t.bk.name===c.bk.name?' — specified':''}</td>
+              <td>${t.st.SF.toFixed(2)}</td>
+              <td style="font-family:inherit">${t.st.mode}</td>
+              <td>${esc(B[t.bk.id].wt)}</td></tr>`).join('')}</tbody></table></div>`;})()}
         <div style="font-size:13px;color:#c3cedd;line-height:1.7">
-          Critical shear ${Math.round(r.fos.tauC)} Pa (IECS Table 2, over-turning, no cable interaction) ·
-          stability number η₀ ${r.fos.n0.toFixed(3)} ·
-          protrusion ΔZ ${(r.dZ*1000).toFixed(1)} mm giving F′<sub>D</sub> ${r.fos.Fd.toFixed(0)} N against a
-          submerged block weight of ${r.fos.Ws.toFixed(0)} N.
-          Target 1.3–1.5. Cables, anchors and vegetation are credited at zero by this method.
+          Method as IECS's own design tool: bed shear ${Math.round(F.tauBed)} N/m² on the maximum depth,
+          side shear ${Math.round(F.tauSide)} N/m² at 0.76 of it, sliding after <em>Design of Small Dams</em>
+          and overturning after NCMA TEK 11-12 / HEC-23. Subgrade friction angle ${F.phi}°,
+          protrusion ΔZ ${(r.dZ*1000).toFixed(1)} mm, submerged unit weight ${F.Ws.toFixed(0)} N.
+          <br><strong style="color:#e3eaf4">Acceptance:</strong> this design requires ${FOS_MIN.toFixed(1)}
+          minimum and targets ${FOS_OPT.toFixed(1)}, against IECS's published ${IECS_FOS_MIN.toFixed(1)}
+          and ${IECS_FOS_OPT.toFixed(1)}. The margin is for soft alluvial subgrades, which deform and cost
+          the mat the intimate contact this method assumes, and for the hydrology behind the design flow.
+          Cables, anchors and vegetation are credited at zero throughout.
         </div></div>`;
     } else if(c){
       h+=`<div class="card" style="border-color:rgba(154,169,189,.3);margin-bottom:12px">

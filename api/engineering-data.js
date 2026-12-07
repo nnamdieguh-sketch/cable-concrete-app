@@ -121,16 +121,19 @@ const IECS_TAU_C = {
 };
 
 const BLOCK_GEOM = {
-  CCG2: { tauCrit: null, shape: 'hex',    topMM: 190.5,  botMM: 228.6, acrossFlats: true, blocksPerMat: 238 },
+  CCG2: { tauCrit: null, shape: 'hex',    topMM: 190.5,  botMM: 228.6, acrossFlats: true, blocksPerMat: 238, wtMin: 122.07, thkMin: 80.0 },
   // 72 per mat across the square range, confirmed by IECS Africa. The figure
   // is self-corroborating: 72 blocks on a 2.44 x 4.88 m mat is a 406.7 mm
   // pitch, which is exactly 6 across by 12 along and leaves a 13.0 mm joint
   // against the 393.70 mm block bottom. The resulting block weights come to
   // 91-96% of a solid frustum of the same dimensions, which is about what
   // chamfers and cast-in cable voids should cost.
-  CC35: { tauCrit: null, shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: 72 },
-  CC45: { tauCrit: null, shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: 72 },
-  CC70: { tauCrit: null, shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: 72 },
+  // wtMin / thkMin are the binder specification table's MINIMUM block weight
+  // and height. IECS's own quote tool designs on the minimum of both ranges,
+  // so these are what reconcile with it.
+  CC35: { tauCrit: null, shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: 72, wtMin: 180.65, thkMin: 114.3 },
+  CC45: { tauCrit: null, shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: 72, wtMin: 229.47, thkMin: 139.7 },
+  CC70: { tauCrit: null, shape: 'square', topMM: 292.10, botMM: 393.70, blocksPerMat: 72, wtMin: 356.00, thkMin: 215.9 },
 };
 
 const MILD = [
