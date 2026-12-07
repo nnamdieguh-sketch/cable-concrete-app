@@ -10,7 +10,7 @@
 //
 //   node design/validate.mjs
 
-import { flowAt, normalDepth, freeboard, selectBlock, safetyFactor } from './engine.mjs';
+import { flowAt, normalDepth, freeboard, selectBlock, safetyFactor, iecsStability } from './engine.mjs';
 
 // Manning's n. The report used 0.012 throughout — the smooth-concrete value.
 // The Engineering Binder gives 0.022–0.027 for CC 35 in channel flow; an
@@ -121,4 +121,58 @@ console.log('\n── NCMA TEK 11-12A worked example ──');
   console.log(`  moment arms l1/l2/l3 ${r.l1.toFixed(3)}/${r.l2.toFixed(3)}/${r.l3.toFixed(3)} ft  ${arms?'ok':'FAIL'}`);
   if (bad || !arms) { console.error(`\n${bad + (arms?0:1)} regression(s) against TEK 11-12A.`); process.exit(1); }
   console.log('  Reproduces the published SF of 2.43.');
+}
+
+// ── IECS quote tool, cableconcrete.com v2017.01 ──────────────────────────────
+// The benchmark that matters: this is the manufacturer's own tool, and it is
+// what an IECS engineer will check a design against. The run below is the one
+// put through it on 7 Dec 2026. Inputs as recorded by their own input review:
+// flow 99.999 m3/s (it clamped our 110), velocity 5.0 m/s, bed width 10 m,
+// bed slope 0.015, side slope 3:1, friction angle 30 degrees, offset 12.7 mm.
+//
+// Block weights are the binder's minimum kg/m2 over the unit pitch; thicknesses
+// are the binder's minimum. Their tool uses the minimum of both ranges.
+console.log('\n── IECS quote tool (cableconcrete.com) ──');
+{
+  const PITCH = 0.4064;                        // 16 in exactly — block 393.7 + 12.7 joint
+  const kgm2 = { CC35: 180.65, CC45: 229.47, CC70: 356.0 };
+  const geom = {
+    //        thickness  l1      l2      l3      l4     (m, IECS Table 2)
+    CC35: { h: 0.1143, l1: 0.05156, l2: 0.1969, l3: 0.09728, l4: 0.1969 },
+    CC45: { h: 0.1397, l1: 0.06299, l2: 0.1969, l3: 0.11862, l4: 0.1969 },
+    CC70: { h: 0.2159, l1: 0.09728, l2: 0.1969, l3: 0.18339, l4: 0.1969 },
+  };
+  // depth, then their four published factors of safety
+  const theirs = {
+    CC35: { y: 1.393, otBed: 2.99, otSide: 3.19, slBed: 1.46, slSide: 1.07 },
+    CC45: { y: 1.420, otBed: 3.58, otSide: 3.85, slBed: 2.00, slSide: 1.25 },
+    CC70: { y: 1.467, otBed: 4.35, otSide: 3.85, slBed: 3.21, slSide: 1.46 },
+  };
+  const Q = 99.999, bw = 10, Z = 3, S0 = 0.015;
+  let bad = 0;
+  console.log('  blk    tau      OT bed        OT side       SL bed        SL side');
+  for (const [name, t] of Object.entries(theirs)) {
+    const g = geom[name];
+    const A = t.y * (bw + Z*t.y), V = Q/A, tauBed = 9810 * t.y * S0;
+    const W = kgm2[name] * PITCH*PITCH * 9.81;
+    const r = iecsStability({ tauBed, V, S0, Z, phi: 30, b: 0.3937, bT: 0.2921,
+                              h: g.h, W, l1: g.l1, l2: g.l2, l3: g.l3, l4: g.l4 });
+    const cmp = (got, want, known) => {
+      const ok = Math.abs(got - want) <= Math.max(0.03, want*0.015);
+      if (!ok && !known) bad++;
+      return `${got.toFixed(2)}/${want.toFixed(2)}${ok ? ' ' : known ? '†' : '✗'}`;
+    };
+    console.log(`  ${name}  ${tauBed.toFixed(1)}  ` +
+      `${cmp(r.otBed, t.otBed).padEnd(14)}${cmp(r.otSide, t.otSide, name==='CC70').padEnd(14)}` +
+      `${cmp(r.slBed, t.slBed).padEnd(14)}${cmp(r.slSide, t.slSide)}`);
+  }
+  if (bad) { console.error(`\n${bad} value(s) disagree with the IECS tool.`); process.exit(1); }
+  console.log('  Eleven of the twelve values reproduce the manufacturer\'s own tool.');
+  console.log('  † CC 70 side overturning: they publish 3.85, the same figure to the');
+  console.log('    penny as CC 45, for a block 55% thicker and 77% heavier. Every other');
+  console.log('    value moves with thickness as it should. That reads as a defect in');
+  console.log('    their tool rather than in the method, and it governs nothing: CC 70');
+  console.log('    is decided by sliding on the side slope at 1.46, which we reproduce');
+  console.log('    exactly. Recorded rather than matched.');
+  console.log('  Sliding on the side slope governs all three blocks.');
 }

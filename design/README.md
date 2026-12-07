@@ -5,7 +5,8 @@ Pure ES modules, no dependencies, no network — the same code is intended to
 run in the browser inside the app.
 
 ```
-node design/validate.mjs
+node design/validate.mjs      # hydraulics, TEK 11-12A, and the IECS tool
+node design/mirror-check.mjs  # the app's copy of the method against this one
 ```
 
 ## What is here
@@ -14,7 +15,8 @@ node design/validate.mjs
 |---|---|
 | `engine.mjs` | Manning normal-depth solve (trapezoidal/rectangular), shear, AASHTO freeboard, dual-criterion block selection |
 | `section.mjs` | Dimensioned cross-section as SVG, from reach geometry |
-| `validate.mjs` | Reproduces the eight Bauchi reaches and asserts the conclusions |
+| `validate.mjs` | Reproduces the eight Bauchi reaches, the TEK worked example, and IECS's own tool |
+| `mirror-check.mjs` | Holds the app's inline copy of the stability method to this one |
 
 ## Status — read this before trusting output
 
@@ -31,38 +33,53 @@ Nor have we seen a priced BEME, so quantity item wording and numbering are
 ours rather than theirs. Both need fitting to the client's house format before
 any output is put in front of a reviewer.
 
-**Implemented and validated.** `safetyFactor()` is the NCMA TEK 11-12A (2011)
-Table 1 moment balance — the method the manufacturer's own quote tool runs. It
-reproduces the TEK's published worked example end to end, including every
-intermediate quantity (a<sub>θ</sub>, θ, β, η₁, δ) and the final **SF = 2.43**.
+**Stability follows the manufacturer's own tool.** `iecsStability()` is the
+method IECS run at cableconcrete.com, reverse-engineered from a full output of
+7 December 2026 and held to it by `validate.mjs`. Four factors of safety —
+overturning and sliding, each on the bed and on the side slope. Overturning is
+the NCMA TEK 11-12 / HEC-23 moment balance; sliding follows the US Bureau of
+Reclamation's *Design of Small Dams*.
 
-The moment arms are not proprietary; they come from the unit's own dimensions:
-`l1 = h/2`, `l2 = l4 = √(L²+W²)/2`, `l3 = 0.8h`.
+Eleven of their twelve published values reproduce. The twelfth, CC 70 side
+overturning, they publish as 3.85 — identical to the penny to CC 45, for a
+block 55% thicker. Every other value of theirs moves with thickness. It is
+recorded as a defect in their tool rather than matched, and it governs nothing.
 
-Two cautions carried from the TEK. The equations divide by zero at θ₁ = 0, so a
-vertical-sided section needs a negligible side slope substituted — the code
-does this rather than return NaN. And TEK step 5 lists `Ws = 35 lb` where step 4
-gives the submerged weight as 38 lb; only 38 reproduces the TEK's own answer, so
-the step 5 figure appears to be an error in the document.
+**Sliding governs, and it is not close.** On every case checked, sliding on the
+side slope is the critical mode, at between a half and a third of the
+overturning figure. Anything reporting overturning alone reports the wrong
+number — this engine did, until 7 December.
 
-**Blocked on data.** The factor of safety needs the *individual block* plan
-dimensions — length × width per block type. We hold thickness, mass per m²,
-critical shear and mat size, but not the single-unit footprint, so `l2` cannot
-be formed for CC G2 / CC 35 / CC 45 / CC 70. Until IECS supplies those, the app
-runs the velocity-and-shear screen only.
+**Shear is γyS, not γRS.** Corrected after seeing their output: their tool takes
+bed shear on the *maximum* depth and side shear at a flat 0.76 of it, and both
+reproduce to the decimal across five blocks. The earlier note here argued for
+γRS from a reading of TEK. The manufacturer's own implementation settles it, and
+γyS is the more conservative of the two by about 25%.
 
-**Still screening, not replacing.** Even with the full method, the screen earns
-its place: it needs nothing but published permissible values, so it narrows four
-blocks to a candidate before the heavier calculation runs, and it disagrees
-loudly if the two ever diverge.
+**`safetyFactor()` is kept as a reference, not a design tool.** It remains the
+TEK 11-12A Table 1 balance and still reproduces the TEK's worked example end to
+end — a<sub>θ</sub>, θ, β, η₁, δ and the published **SF = 2.43**. Nothing in the
+app designs on it now.
+
+**Soil is an input.** Sliding resistance turns on the subgrade friction angle.
+IECS default it to 30°, a medium sand. This market lines gullies cut in soft
+alluvial clay, where 15–20° is honest. At 30° the blocks land between 1.0 and
+1.5 on typical channels; at 20° none reaches unity unanchored.
+
+**The app carries a second copy.** `index.html` is a plain script that must work
+offline, so it cannot import this module; `dStability()` there mirrors
+`iecsStability()` here. `mirror-check.mjs` lifts the app's copy out of the HTML
+and holds the two to exact agreement across 84 factors of safety. Run it
+whenever either changes — the two had already drifted 0.4% on a unit pitch
+before it existed.
+
+**Still screening, not replacing.** The velocity and shear screen earns its
+place: it needs nothing but published permissible values, and the binder's
+limits are the manufacturer's own statement of what an unanchored mat takes.
+Stability then decides between the blocks that pass it.
 
 **No hydrology.** Discharge is an input. The Rational Method step needs the
 Nigerian Highway Manual Vol IV IDF procedure, which we do not hold.
-
-**Shear uses γRS, not γyS.** TEK specifies cross-section averaged bed shear on
-the hydraulic radius, and published critical shear values are calibrated against
-it. Depth-based shear overstates the load — by 33% on the TEK example — which
-is conservative but is not the method.
 
 ## Two findings against the Bauchi design
 
