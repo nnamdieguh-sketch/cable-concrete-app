@@ -3799,13 +3799,38 @@ function designRender(){
   }
   h+=`</tbody></table></div>`;
 
+  // A reach that carries nothing needs to be told WHY, not that something went
+  // wrong. Three different causes send a reach here and they have three
+  // different remedies: the section overtops, the water is too fast for
+  // anything supplied in this market, or the shear is.
   const none=designReaches.filter(r=>!r.chosen);
-  if(none.length) h+=`<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:8px;padding:12px 14px;margin:12px 0;font-size:14.5px;color:#fcd34d;line-height:1.65">
-    ⚠ ${none.map(r=>esc(r.name)).join(', ')} — no block supplied in this market meets the acceptance criteria within the stated depth.
-    Deepen or widen the section, flatten the gradient, or improve the subgrade to raise the friction angle.
-    Where the geometry cannot change, IECS manufacture <strong style="color:#fcd34d">CC 90</strong> — an 802 mm unit at
-    90 lb/sf, roughly six times the weight of CC 35 — which is not produced for this market at present but can be
-    discussed with IECS Africa. Anchored designs are also outside what this tool screens.</div>`;
+  if(none.length){
+    const why=r=>{
+      const top=r.trial[r.trial.length-1];               // heaviest block offered
+      if(!r.trial.some(t=>t.contains)){
+        const need=Math.max(...r.trial.map(t=>t.y));
+        return `the section overtops — ${need.toFixed(2)} m of water against ${r.h.toFixed(2)} m clear depth.
+          Deepen the section or widen it.`;
+      }
+      const V=top.f.V, perm=top.bk.vPerm;
+      if(top.sel.gov==='velocity' || top.sel.marginV<top.sel.marginT){
+        const cc90 = V>10
+          ? `Above 10 m/s is <strong style="color:#fcd34d">CC 90</strong> duty — an 802 mm unit at 90 lb/sf,
+             six times the mass of CC 35. IECS manufacture it; it is not produced for this market, and can be
+             discussed with IECS Africa.`
+          : `Between ${perm.toFixed(1)} and 10 m/s there is no standard answer in this range — take the reach
+             to IECS Africa, who will look at an anchored design or at CC 90.`;
+        return `the water is too fast — ${V.toFixed(2)} m/s against ${perm.toFixed(1)} m/s permissible for
+          ${esc(top.bk.name)}, the heaviest block supplied here${r.steep?' on a steep side slope':''}.
+          Flatten the gradient or widen the section to slow it. ${cc90}`;
+      }
+      return `the bed shear is too high — ${Math.round(top.f.tau)} N/m² against ${Math.round(top.bk.tauC)} N/m²
+        permissible for ${esc(top.bk.name)}. Flatten the gradient or widen the section.`;
+    };
+    h+=`<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:8px;padding:13px 15px;margin:12px 0;font-size:14px;color:#fcd34d;line-height:1.7">
+      ${none.map(r=>`<div style="margin-bottom:${none.length>1?'10px':'0'}">⚠ <strong>${esc(r.name)}</strong> carries no block: ${why(r)}</div>`).join('')}
+    </div>`;
+  }
   }
 
   if(levels.length>=2){
