@@ -134,7 +134,7 @@ console.log('\n── NCMA TEK 11-12A worked example ──');
 // are the binder's minimum. Their tool uses the minimum of both ranges.
 console.log('\n── IECS quote tool (cableconcrete.com) ──');
 {
-  const PITCH = 0.40667;                       // 16 in, see dBlockPitch
+  const PITCH = 0.4064;                        // 16 in exactly — block 393.7 + 12.7 joint
   const kgm2 = { CC35: 180.65, CC45: 229.47, CC70: 356.0 };
   const geom = {
     //        thickness  l1      l2      l3      l4     (m, IECS Table 2)

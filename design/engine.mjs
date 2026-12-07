@@ -83,6 +83,16 @@ export function selectBlock(V, tau){
 //   l3 = 0.8h
 const DEG = Math.PI/180;
 
+/**
+ * NCMA TEK 11-12A (2011) Table 1 moment balance, kept as the reference
+ * implementation it has always been — validate.mjs holds it to the TEK's
+ * own worked example end to end.
+ *
+ * It is NOT what the app designs on any more. The manufacturer's own tool
+ * computes four factors rather than one, takes shear on the maximum depth
+ * rather than the hydraulic radius, and checks sliding, which governs. Use
+ * iecsStability() below for anything that has to reconcile with IECS.
+ */
 export function safetyFactor(o){
   const {
     tauDes, tauC,            // design and critical shear, same units
@@ -145,11 +155,20 @@ export function safetyFactor(o){
 }
 
 /** TEK 11-12A target: 1.3-1.5 where the hydraulics are well understood. */
-export function sfVerdict(SF, target = 1.5){
-  if (SF >= target)       return 'Meets target';
-  if (SF >= 1.3)          return 'Within the 1.3–1.5 band';
-  if (SF >= 1.0)          return 'Stable but below target';
-  return 'Below unity — not stable';
+/**
+ * Verdict on a governing factor of safety.
+ *
+ * IECS publish minimum 1.0 and optimum 1.5 on their own tool's output. The
+ * defaults here are stricter, and the app prints both so a reader can see
+ * which standard a reach is being held to. Nothing below the minimum is a
+ * failure of the product: the binder's limits are for UNANCHORED mats, and
+ * anchorage is the engineer's instrument for the rest.
+ */
+export function sfVerdict(SF, min = 1.5, target = 2.0){
+  if (SF >= target) return 'Meets target unanchored';
+  if (SF >= min)    return 'Acceptable unanchored';
+  if (SF >= 1.0)    return 'Stable unanchored; anchorage required to reach target';
+  return 'Below unity unanchored; anchorage essential — refer to IECS';
 }
 
 // ── IECS STABILITY METHOD ────────────────────────────────────────────────────
