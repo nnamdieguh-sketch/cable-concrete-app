@@ -314,19 +314,35 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
 @keyframes gradshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-/* The site photo earns its place by being looked at, not by sitting behind the
-   type. As wallpaper it came out as brown murk: the subject is in the lower
-   two thirds of the frame, so a hero crop shows sky and bush, and anything
-   dark enough to keep white text legible over it hides the blocks entirely.
-   Cropped to the channel and set as a banner, the mat, both slopes and the
-   vanishing point all read, and the dark theme underneath is untouched. */
-.herophoto{position:relative;max-width:620px;margin:4px auto 24px;border-radius:14px;
-  overflow:hidden;border:1px solid #1e3a5f;aspect-ratio:1200/560;background:#111827}
-.herophoto img{width:100%;height:100%;object-fit:cover;display:block}
-.herophoto figcaption{position:absolute;left:0;right:0;bottom:0;padding:20px 13px 8px;
-  text-align:left;font-size:11.5px;letter-spacing:.03em;color:#dbe6f2;line-height:1.5;
-  background:linear-gradient(180deg,transparent,rgba(5,8,12,.86))}
-@media print{.herophoto{display:none}}
+/* The site photo as a full-bleed hero, faded into the page.
+   The trick is where the type sits. The frame has sky and bush across its top
+   quarter and the block field below; putting the heading over the sky means
+   the overlay can be near-opaque exactly where it has to be for white text to
+   read, and still thin out over the blocks, which is the part worth seeing.
+   The gradient closes on the page colour at the bottom so the photo ends
+   without an edge. */
+.herobg{position:relative}
+.herobg::before{
+  content:'';position:absolute;z-index:0;pointer-events:none;
+  top:-44px;left:50%;transform:translateX(-50%);width:100vw;
+  height:760px;
+  background:
+    linear-gradient(180deg,
+      rgba(10,14,20,.95) 0%,
+      rgba(10,14,20,.88) 20%,
+      rgba(10,14,20,.46) 38%,
+      rgba(10,14,20,.26) 56%,
+      rgba(10,14,20,.68) 84%,
+      #0a0e14 100%),
+    url(cc-hero.webp) center 22% / cover no-repeat;
+}
+.herobg>*{position:relative;z-index:1}
+/* The heading sits on the photo, so it carries its own shadow rather than
+   relying on the overlay alone. */
+.herobg h1,.herobg .herosub{text-shadow:0 2px 18px rgba(0,0,0,.85)}
+.herobg.herobg-shift::before{top:calc(-44px + var(--heroshift,0px))}
+@media (max-width:620px){.herobg::before{height:660px;background-position:center 26%}}
+@media print{.herobg::before{display:none}}
 </style>
 <script type="application/ld+json">
 {
@@ -396,7 +412,7 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
 <div class="wrap">
 
 <!-- ── INTRO ── -->
-<div class="page on" id="pg-intro" style="padding:44px 0 32px;text-align:center">
+<div class="page on herobg" id="pg-intro" style="padding:44px 0 32px;text-align:center">
   <!-- One-time ACBS launch notice — only shown to returning users until dismissed -->
   <div id="acbs-alert-banner" style="display:none;background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(245,158,11,.04));border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:14px 16px;margin-bottom:22px;text-align:left">
     <div style="display:flex;gap:12px;align-items:flex-start">
@@ -412,15 +428,13 @@ td.hi{color:#86efac;font-weight:600}td.ok{color:#4ade80}td.wa{color:#fbbf24}
   <h1 style="font-size:clamp(26px,4.6vw,46px);font-weight:900;color:#fff;line-height:1.12;margin-bottom:7px">
     <span style="color:#4ade80">Cable Concrete®</span><br>Design Guide
   </h1>
-  <p style="font-size:clamp(15px,2vw,19px);color:#b9c4d4;margin:0 auto;line-height:1.5;font-weight:600">
+  <p class="herosub" style="font-size:clamp(15px,2vw,19px);color:#dbe6f2;margin:0 auto;line-height:1.5;font-weight:600">
     Find the right block size.
   </p>
-  <figure class="herophoto">
-    <img src="cc-installed.webp" width="1200" height="560" loading="eager" decoding="async"
-         alt="A gully channel lined throughout with Cable Concrete — the bed and both side slopes covered by one clamped mat, looking upstream">
-    <figcaption>Cable Concrete® in place — bed and both slopes, one continuous clamped mat</figcaption>
-  </figure>
-  <div id="mkt" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:22px 0 30px"></div>
+  <p class="herosub" style="font-size:12px;color:#9fb2c6;letter-spacing:.03em;margin:10px auto 0;font-weight:500">
+    Cable Concrete® in place — bed and both slopes, one continuous clamped mat
+  </p>
+  <div id="mkt" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:300px 0 30px"></div>
 
   <!-- Three steps in the order an engineer meets them, rather than four
        competing buttons. Step 3 is the destination and reads as such. -->
@@ -4191,7 +4205,19 @@ function showAcbsBannerIfNeeded(){
     var seen=localStorage.getItem('cc_acbs_banner_seen');
     if(hasPrior&&!seen){
       var b=document.getElementById('acbs-alert-banner');
-      if(b) b.style.display='block';
+      // The notice pushes the heading down out of the hero photo's dark band,
+      // so the photo is pushed down with it rather than left behind the type.
+      if(b){
+        b.style.display='block';
+        var p=document.getElementById('pg-intro');
+        if(p){
+          // Measured, not guessed: the notice wraps to a different height on
+          // every width, and the photo has to drop by exactly that much or the
+          // heading lands on the bright part of the frame.
+          p.style.setProperty('--heroshift',(b.offsetHeight+22)+'px');
+          p.classList.add('herobg-shift');
+        }
+      }
     }
     localStorage.setItem('cc_visited','1');
   }catch(e){}
@@ -4200,6 +4226,8 @@ function dismissAcbsBanner(){
   try{ localStorage.setItem('cc_acbs_banner_seen','1'); }catch(e){}
   var b=document.getElementById('acbs-alert-banner');
   if(b) b.style.display='none';
+  var p=document.getElementById('pg-intro');
+  if(p) p.classList.remove('herobg-shift');
 }
 showAcbsBannerIfNeeded();
 
