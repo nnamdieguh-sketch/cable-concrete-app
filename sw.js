@@ -1,7 +1,7 @@
 // Cable Concrete® Block Selection Tool — service worker
 // Stale-while-revalidate: serve from cache instantly so the PWA opens fast,
 // then refresh in the background so the next launch has the latest.
-const CACHE = 'cc-tool-v5';
+const CACHE = 'cc-tool-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const ASSETS = [
   './icon-180.png',
   './icon-192.png',
   './icon-512.png',
-  './logo-mark.png'
+  './logo-mark.png',
+  './cc-installed.webp'
 ];
 
 self.addEventListener('install', e => {
